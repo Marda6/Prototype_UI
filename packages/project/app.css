@@ -712,10 +712,50 @@
   color:var(--ec-fg-96);font:400 11px/14px var(--ec-font);}
 .sp-input em{font-style:normal;font:400 11px/14px var(--ec-font);color:var(--ec-fg-48);}
 .sp-input.is-off input{color:var(--ec-fg-32);}
-.sp-val{margin-left:auto;font:500 12px/16px var(--ec-font);color:var(--st-green);
-  cursor:pointer;padding:2px 6px;border-radius:4px;}
-.sp-val:hover{background:var(--ec-fg-8);}
+/* Rapid motion, Type: Core's 20px dropdown at the row end */
+.sp-row .dropdown.sp-dd{flex:0 0 112px;height:20px;box-sizing:border-box;}
 
+/* foldable groups: the head is a 28px button — chevron · name · (folded: what is set, quiet) ·
+   its own switch. The hover band reaches 4px past the text on both sides */
+.sp-grp > .sp-h[data-fold]{gap:4px;margin:0 -4px;padding:0 4px;border-radius:4px;cursor:pointer;
+  user-select:none;}
+.sp-grp > .sp-h[data-fold]:hover{background:var(--ec-fg-4);}
+.sp-chev{width:16px;height:16px;flex:0 0 16px;transition:transform .12s ease;}
+.sp-grp.folded .sp-chev{transform:rotate(-90deg);}
+.sp-ht{flex:0 0 auto;white-space:nowrap;}
+.sp-sum{flex:1 1 0;min-width:0;margin-left:4px;text-align:right;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font:400 11px/14px var(--ec-font);color:var(--ec-fg-48);visibility:hidden;}
+.sp-grp.folded .sp-sum{visibility:visible;}
+.sp-grp > .sp-h .tgl{margin-left:4px;}
+.sp-grp.folded > .sp-body{display:none;}
+/* folded, a group keeps its quick controls: one row under the head (or the switch in the head).
+   Switches drawn as the Filters cells: on = the ink at 10 % with a 25 % ring, off = the icon alone */
+.sp-q{display:none;}
+.sp-grp.folded .sp-qrow{display:flex;align-items:center;gap:2px;min-height:28px;padding-left:20px;}
+.sp-grp.folded .sp-qh{display:flex;align-items:center;margin-left:4px;}
+.sp-grp.folded .sp-qh .tgl{flex:0 0 24px;cursor:pointer;}
+.sp-qrow.is-off{opacity:.4;pointer-events:none;}
+.sp-qsep{width:1px;height:16px;margin:0 4px;background:var(--ec-fg-12);flex:0 0 1px;}
+.sp-qrow .sp-qdd{flex:0 0 auto;height:20px;box-sizing:border-box;gap:2px;}
+.sp-qrow .sp-qdd .v{flex:0 0 auto;}
+.sp-qrow .sp-qlvl{flex:1 1 auto;min-width:0;max-width:120px;}
+.sp-qrow .sp-qwide{flex:1 1 auto;min-width:0;}
+.sp-chip{flex:0 0 24px;height:24px;display:flex;align-items:center;justify-content:center;
+  border-radius:4px;cursor:pointer;color:var(--ec-fg-56);}
+.sp-chip svg{width:16px;height:16px;}
+.sp-chip > *{opacity:.48;}
+.sp-chip.on > *{opacity:1;}
+.sp-chip:hover{background:var(--ec-fg-6);}
+.sp-chip.on{background:color-mix(in srgb, var(--ec-fg-100) 10%, transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--ec-fg-100) 25%, transparent);}
+.sp-chip.on:hover{background:color-mix(in srgb, var(--ec-fg-100) 16%, transparent);}
+.sp-chip.txt{flex:0 0 auto;height:20px;padding:0 6px;font:400 11px/14px var(--ec-font);color:var(--ec-fg-48);}
+.sp-chip.txt.on{color:var(--ec-fg-96);}
+.sp-chip.txt > *{opacity:1;}
+.sp-chip.ic-red{color:var(--th-red-text);}
+.sp-chip.is-disabled{opacity:.4;pointer-events:none;}
+/* sub-sections inside a group (Check for, Stop at; the two tolerances) */
+.sp-body > .sp-sec:first-child{margin-top:2px;}
 /* current code line while stepping / playing */
 .simrow.cur{background:var(--ec-fg-8);}
 .simrow.code.cur .lbl{color:var(--ec-fg-100);}

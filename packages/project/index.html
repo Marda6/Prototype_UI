@@ -759,7 +759,9 @@
 <div class="sp-div sp-div--head"></div>
 <div class="sp-col" id="blkParams">
 
-  <div class="sp-h"><span>Tolerances</span></div>
+<div class="sp-grp" data-grp="tol">
+  <div class="sp-h" data-fold title="Fold / unfold · Ctrl+click: open only this group"><img class="sp-chev" src="assets/dd-chev.svg" alt=""><span class="sp-ht">Tolerances</span><span class="sp-sum"></span></div>
+  <div class="sp-body">
   <div class="sp-sec">Toolpath tolerance</div>
   <div class="sp-tol" data-tol><span class="lo">Low</span>
     <div class="sp-tol-track"><i class="fill" style="width:45%"></i><i class="knob" style="left:45%"></i></div>
@@ -772,25 +774,52 @@
     <span class="hi">High</span></div>
   <div class="sp-row sp-sub"><img class="tgl" data-tgl data-abs src="assets/toggle-off.svg" alt=""><span>Use absolute tolerance</span>
     <span class="sp-input is-off"><input type="text" value="0.001" disabled><em>mm</em></span></div>
+  </div>
+</div>
 
-  <div class="sp-div"></div>
-  <div class="sp-h"><span>Playback</span></div>
-  <div class="sp-row"><span>Smooth simulation</span><img class="tgl" data-tgl src="assets/toggle-on.svg" alt=""></div>
-  <div class="sp-row"><span>Rapid motion</span><b class="sp-val" id="spRapid" title="Click to change">x16</b></div>
-  <div class="sp-row"><span>Compensation curve</span><img class="tgl" data-tgl src="assets/toggle-off.svg" alt=""></div>
-  <div class="sp-row"><span>Type</span><b class="sp-val" id="spType" title="Click to change">Voxel 5D</b></div>
+<div class="sp-div"></div>
+<div class="sp-grp" data-grp="play">
+  <div class="sp-h" data-fold title="Fold / unfold · Ctrl+click: open only this group"><img class="sp-chev" src="assets/dd-chev.svg" alt=""><span class="sp-ht">Playback</span><span class="sp-sum"></span></div>
+  <div class="sp-q sp-qrow" data-q="play">
+    <span class="sp-chip txt" data-proxy="[data-k=smooth]" title="Smooth simulation">Smooth</span>
+    <span class="sp-chip txt" data-proxy="[data-k=comp]" title="Compensation curve">Comp.</span>
+    <span class="dropdown sp-qdd" data-qdd="#spRapid" title="Rapid motion"><span class="v">x16</span><img class="i16" src="assets/dd-chev.svg" alt=""></span>
+    <span class="dropdown sp-qdd sp-qwide" data-qdd="#spType" title="Type"><span class="v">Voxel 5D</span><img class="i16" src="assets/dd-chev.svg" alt=""></span>
+  </div>
+  <div class="sp-body">
+  <div class="sp-row" data-k="smooth"><span>Smooth simulation</span><img class="tgl" data-tgl src="assets/toggle-on.svg" alt=""></div>
+  <div class="sp-row"><span>Rapid motion</span><span class="dropdown sp-dd" id="spRapid" data-opts="x1|x2|x4|x8|x16"><span class="v">x16</span><img class="i16" src="assets/dd-chev.svg" alt=""></span></div>
+  <div class="sp-row" data-k="comp"><span>Compensation curve</span><img class="tgl" data-tgl src="assets/toggle-off.svg" alt=""></div>
+  <div class="sp-row"><span>Type</span><span class="dropdown sp-dd" id="spType" data-opts="Voxel 5D|Voxel 3D|Mesh"><span class="v">Voxel 5D</span><img class="i16" src="assets/dd-chev.svg" alt=""></span></div>
+  </div>
+</div>
 
-  <div class="sp-div"></div>
-  <div class="sp-h"><span>Part copies</span></div>
-  <div class="sp-row"><span>One model for all copies</span><img class="tgl" data-tgl src="assets/toggle-off.svg" alt=""></div>
+<div class="sp-div"></div>
+<div class="sp-grp" data-grp="copies">
+  <div class="sp-h" data-fold title="Fold / unfold · Ctrl+click: open only this group"><img class="sp-chev" src="assets/dd-chev.svg" alt=""><span class="sp-ht">Part copies</span><span class="sp-sum"></span><span class="sp-q sp-qh"><img class="tgl" data-proxy="[data-k=onemodel]" src="assets/toggle-off.svg" alt="" title="One model for all copies"></span></div>
+  <div class="sp-body">
+  <div class="sp-row" data-k="onemodel"><span>One model for all copies</span><img class="tgl" data-tgl src="assets/toggle-off.svg" alt=""></div>
+  </div>
+</div>
 
 </div><!-- /sp-col -->
 </div>
 
-<!-- stop & collision-detection popover on the Pause chip -->
+<!-- stop & collision-detection popover on the Pause chip. Check for and Stop at are
+     sub-sections of Collision detection: one foldable group -->
 <div class="simpop stopspop" id="stopsPop" hidden>
-<div id="blkDet">
-  <div class="sp-h"><span>Collision detection</span><img class="tgl" data-master src="assets/toggle-on.svg" alt=""></div>
+<div id="blkDet" class="sp-grp" data-grp="det">
+  <div class="sp-h" data-fold title="Fold / unfold · Ctrl+click: open only this group"><img class="sp-chev" src="assets/dd-chev.svg" alt=""><span class="sp-ht">Collision detection</span><span class="sp-sum"></span><img class="tgl" data-master src="assets/toggle-on.svg" alt=""></div>
+  <div class="sp-q sp-qrow" data-q="det">
+    <span class="dropdown sp-qdd sp-qlvl" data-qlvl title="Collision check level"><span class="v">Machine</span><img class="i16" src="assets/dd-chev.svg" alt=""></span>
+    <span class="sp-qsep"></span>
+    <span class="sp-chip" data-proxy="[data-stop=gouge]" title="Check for: Part gouge"></span>
+    <span class="sp-qsep"></span>
+    <span class="sp-chip" data-proxy="[data-stop=collision]" title="Stop at: Error/collision/gouge"></span>
+    <span class="sp-chip" data-proxy="[data-stop=opt]" title="Stop at: Optional stop command"></span>
+    <span class="sp-chip" data-proxy="[data-stop=end]" title="Stop at: Stop command"></span>
+  </div>
+  <div class="sp-body">
   <div class="sp-levels">
     <div class="sp-lvl-labels">
       <span data-lvl="0">Holder</span><span data-lvl="1" class="on">Machine</span><span data-lvl="2">Hidden nodes</span>
@@ -802,15 +831,11 @@
     </div>
   </div>
   <div class="sp-note"><b id="spNoteT">Holder + machine</b><span id="spNoteS">Checks holder and machine components. Balanced option for daily work.</span></div>
-  <div class="sp-div"></div>
   <div class="sp-sec">Check for</div>
   <div class="sp-row" data-stop="gouge">
     <span class="sp-ic"><img class="i20" src="assets/st-gouge.svg" alt=""></span>
     <span class="lb">Part gouge</span><img class="tgl" src="assets/toggle-off.svg" alt="">
   </div>
-</div><!-- /blkDet -->
-<div class="sp-div" id="spDivStops"></div>
-<div id="blkStops">
   <div class="sp-sec">Stop at</div>
   <div class="sp-row" data-stop="collision" data-coll>
     <span class="sp-ic ic-red"><svg viewBox="0 0 16 16"><rect x="5.2" y="5.2" width="5.6" height="5.6" rx="1.2" transform="rotate(45 8 8)" fill="currentColor"/><circle cx="8" cy="8" r="1.1" fill="var(--pop-bg)"/></svg></span>
@@ -824,7 +849,8 @@
     <span class="sp-ic"><img class="i20" src="assets/st-stop.svg" alt=""></span>
     <span class="lb">Stop command</span><img class="tgl" src="assets/toggle-off.svg" alt="">
   </div>
-</div><!-- /blkStops -->
+  </div><!-- /sp-body -->
+</div><!-- /blkDet -->
 </div>
 
 <!-- compact mode: everything in ONE popup — Stop at first, then the rest -->

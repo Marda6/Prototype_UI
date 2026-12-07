@@ -36,7 +36,7 @@
     closeMenu();
     var menu = document.createElement('div'); menu.className = 'dd-menu'; menu._owner = owner || null;
     // over an overlay window (Automation, status…) — itself on --pop-bg — the menu is lifted a step lighter
-    if(owner && owner.closest && owner.closest('.stpanel')) menu.classList.add('dd-lift');
+    if(owner && owner.closest && owner.closest('.stpanel, .simpop')) menu.classList.add('dd-lift');
     items.forEach(function(it){
       if(it.sep){ var s=document.createElement('div'); s.className='dd-sep'; menu.appendChild(s); return; }
       if(it.head){ var h=document.createElement('div'); h.className='dd-head'; h.textContent=it.head; menu.appendChild(h); return; }
@@ -3665,22 +3665,16 @@
   // into the single "Simulation parameters" popup (#allPop).
   var stopsPop = document.getElementById('stopsPop');
   var allPop = document.getElementById('allPop');
-  var blkDet = document.getElementById('blkDet');
-  var blkStops = document.getElementById('blkStops');
-  var blkParams = document.getElementById('blkParams');
-  var spDivStops = document.getElementById('spDivStops');
+  var blkDet = document.getElementById('blkDet');      // Collision detection with its Check for / Stop at
+  var blkParams = document.getElementById('blkParams'); // Tolerances · Playback · Part copies
   var allDiv2 = document.createElement('div'); allDiv2.className = 'sp-div';
   function popRestore(){ // blocks back to their standalone popups
     stopsPop.appendChild(blkDet);
-    stopsPop.appendChild(spDivStops);
-    stopsPop.appendChild(blkStops);
     simPop.appendChild(blkParams);
   }
-  function popAssembleAll(){ // Collision detection → Check for → Stop at → the rest
+  function popAssembleAll(){ // Collision detection (Check for, Stop at) → the rest
     var slot = document.getElementById('allSlot');
     slot.appendChild(blkDet);
-    slot.appendChild(spDivStops);
-    slot.appendChild(blkStops);
     slot.appendChild(allDiv2);
     slot.appendChild(blkParams);
   }
@@ -3696,14 +3690,18 @@
     spOpen(stopsPop, this);
   });
   function popBlocksHandler(e){
+    closeMenu();
     // collision-detection block lives here too: master toggle + level slider
     var m = e.target.closest('[data-master]');
     if(m){
       var mOn = m.getAttribute('src').indexOf('toggle-on') >= 0;
       m.setAttribute('src', 'assets/toggle-' + (mOn ? 'off' : 'on') + '.svg');
       applyCollDet(!mOn);
+      spSumSync();
       return;
     }
+    if(spQuickClick(e)) return;
+    if(spFoldClick(e)) return;
     var lbl = e.target.closest('[data-lvl]');
     if(lbl){ spSetLvl(+lbl.dataset.lvl); return; }
     var track = e.target.closest('#spLvlTrack');
@@ -3719,10 +3717,10 @@
     row.querySelector('.tgl').setAttribute('src',
       'assets/toggle-' + (simStopCfg[k] ? 'on' : 'off') + '.svg');
     stopsLbl();
+    spSumSync();
   }
   // bound to the blocks (not the popups) so the handlers travel with them
   blkDet.addEventListener('click', popBlocksHandler);
-  blkStops.addEventListener('click', popBlocksHandler);
   stopsLbl();
 
   /* collision navigation: next / previous (no wrap — ends disable) */
@@ -3792,7 +3790,10 @@
     {t:'Holder + machine', s:'Checks holder and machine components. Balanced option for daily work.'},
     {t:'Holder + machine + hidden nodes', s:'Checks everything including hidden nodes. The most thorough and the slowest.'}
   ];
+  var spLvl = 1;
   function spSetLvl(i){
+    spLvl = i;
+    spSumSync();
     document.getElementById('spLvlFill').style.width = (i * 50) + '%';
     document.getElementById('spLvlKnob').style.left = (i * 50) + '%';
     document.getElementById('spNoteT').textContent = SP_LEVELS[i].t;
@@ -3801,6 +3802,7 @@
     for(var k = 0; k < ls.length; k++) ls[k].classList.toggle('on', k === i);
   }
   function spOpen(pop, anchor, alignLeft){
+    pop._anchor = anchor; pop._alignLeft = alignLeft; // folding a group places it again
     pop.hidden = false;
     var r = anchor.getBoundingClientRect();
     var w = pop.offsetWidth, h = pop.offsetHeight;
@@ -3827,8 +3829,113 @@
       spOpen(simPop, b);
     });
   });
+  /* folding the groups (Collision detection · Tolerances · Playback · Part copies): a click on the
+     group's head folds it; folded, the head keeps its own switch (Collision detection's) and reads
+     what is set inside on the right, quiet — nothing else to click there. Ctrl+click opens only
+     that group. Kept across reloads, shared by the full and the compact windows */
+  var SP_FOLD = {};
+  try { SP_FOLD = JSON.parse(localStorage.getItem('ency.simFold') || '{}') || {}; } catch(e){}
+  function spGroups(){ return [].slice.call(document.querySelectorAll('.sp-grp[data-grp]')); }
+  function spFoldSync(){
+    spGroups().forEach(function(g){ g.classList.toggle('folded', !!SP_FOLD[g.dataset.grp]); });
+    try { localStorage.setItem('ency.simFold', JSON.stringify(SP_FOLD)); } catch(e){}
+  }
+  function spFoldClick(e){
+    var h = e.target.closest('[data-fold]');
+    if(!h || e.target.closest('.tgl, .sp-q')) return false;
+    var k = h.parentElement.dataset.grp;
+    if(e.ctrlKey || e.metaKey){
+      // only this one open: of the groups in the same window
+      var pop = h.closest('.simpop');
+      [].forEach.call(pop.querySelectorAll('.sp-grp[data-grp]'), function(g){ SP_FOLD[g.dataset.grp] = g.dataset.grp !== k; });
+    } else SP_FOLD[k] = !SP_FOLD[k];
+    spFoldSync();
+    // the window keeps its anchor: above the sim bar it grows / shrinks from the bottom edge
+    var p = h.closest('.simpop');
+    if(p && p._anchor) spOpen(p, p._anchor, p._alignLeft);
+    return true;
+  }
+  // what a folded head says
+  function spTolTxt(i){
+    var tr = blkParams.querySelectorAll('.sp-tol-track')[i], ab = blkParams.querySelectorAll('[data-abs]')[i];
+    if(ab.getAttribute('src').indexOf('toggle-on') >= 0)
+      return ab.parentElement.querySelector('input').value + ' mm';
+    var p = parseFloat(tr.querySelector('.knob').style.left) || 0;
+    return p < 34 ? 'Low' : p < 67 ? 'Medium' : 'High';
+  }
+  function spOn(sel){ var t = blkParams.querySelector(sel); return t && t.getAttribute('src').indexOf('toggle-on') >= 0; }
+  function spSumSync(){
+    var sum = {};
+    var stops = ['collision', 'opt', 'end'].filter(function(k){ return simStopCfg[k] && (k !== 'collision' || collDetOn); }).length;
+    sum.det = !collDetOn ? 'Off'
+      : ['Holder', 'Machine', 'Hidden nodes'][spLvl] + (simStopCfg.gouge ? ' · gouge' : '') +
+        ' · ' + (stops ? stops + (stops === 1 ? ' stop' : ' stops') : 'no stops');
+    sum.tol = spTolTxt(0) + ' / ' + spTolTxt(1);
+    sum.play = [spOn('[data-k=smooth] .tgl') ? 'Smooth' : '', document.querySelector('#spRapid .v').textContent,
+      document.querySelector('#spType .v').textContent].filter(Boolean).join(' · ');
+    sum.copies = spOn('[data-k=onemodel] .tgl') ? 'One model' : 'Model per copy';
+    sum.det = sum.play = '';                       // their folded state is the quick row itself
+    sum.copies = 'One model';                        // the head's switch says on / off
+    spGroups().forEach(function(g){
+      var s = g.querySelector('.sp-sum'); s.textContent = sum[g.dataset.grp] || ''; s.title = s.textContent;
+    });
+    spQuickSync();
+  }
+  /* the quick controls of a folded group: they keep no state of their own — a click goes to the real
+     control inside the group, and they are drawn again from it */
+  function spRealOn(g, sel){
+    var t = g.querySelector('.sp-body ' + sel);
+    t = t && (t.classList.contains('tgl') ? t : t.querySelector('.tgl'));
+    return !!t && t.getAttribute('src').indexOf('toggle-on') >= 0;
+  }
+  function spQuickSync(){
+    spGroups().forEach(function(g){
+      g.querySelectorAll('.sp-q [data-proxy]').forEach(function(c){
+        var on = spRealOn(g, c.dataset.proxy), row = g.querySelector('.sp-body ' + c.dataset.proxy);
+        if(c.classList.contains('tgl')) c.setAttribute('src', 'assets/toggle-' + (on ? 'on' : 'off') + '.svg');
+        else {
+          c.classList.toggle('on', on);
+          var ic = row && row.querySelector('.sp-ic');
+          if(ic && !c.firstChild){ c.innerHTML = ic.innerHTML; c.classList.toggle('ic-red', ic.classList.contains('ic-red')); }
+          c.classList.toggle('is-disabled', !!row && row.classList.contains('is-disabled'));
+        }
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      g.querySelectorAll('[data-qdd]').forEach(function(d){
+        d.querySelector('.v').textContent = document.querySelector(d.dataset.qdd + ' .v').textContent;
+      });
+      var lv = g.querySelector('[data-qlvl] .v');
+      if(lv) lv.textContent = ['Holder', 'Machine', 'Hidden nodes'][spLvl];
+      var q = g.querySelector('.sp-qrow');
+      if(q && g.dataset.grp === 'det') q.classList.toggle('is-off', !collDetOn);
+    });
+  }
+  function spQuickClick(e){
+    var q = e.target.closest('.sp-q'); if(!q) return false;
+    var g = q.closest('.sp-grp');
+    var px = e.target.closest('[data-proxy]');
+    if(px){
+      var row = g.querySelector('.sp-body ' + px.dataset.proxy);
+      var t = row && (row.classList.contains('tgl') ? row : row.querySelector('.tgl'));
+      if(t) t.dispatchEvent(new MouseEvent('click', {bubbles:true}));
+      return true;
+    }
+    var dd = e.target.closest('[data-qdd], [data-qlvl]');
+    if(dd){
+      var lvl = dd.hasAttribute('data-qlvl'), real = !lvl && document.querySelector(dd.dataset.qdd + ' .v');
+      var opts = lvl ? ['Holder', 'Machine', 'Hidden nodes'] : document.querySelector(dd.dataset.qdd).dataset.opts.split('|');
+      showMenu(dd.getBoundingClientRect(), opts.map(function(o, i){
+        return {label:o, cur:lvl ? i === spLvl : o === real.textContent,
+          onPick:function(){ if(lvl) spSetLvl(i); else { real.textContent = o; spSumSync(); } }};
+      }), dd, Math.max(dd.offsetWidth, 96));
+    }
+    return true;
+  }
   blkParams.addEventListener('click', function(e){
     e.stopPropagation();
+    closeMenu();
+    if(spQuickClick(e)) return;
+    if(spFoldClick(e)) return;
     var t = e.target.closest('.tgl');
     if(t){
       var on = t.getAttribute('src').indexOf('toggle-on') >= 0;
@@ -3839,28 +3946,20 @@
         box.classList.toggle('is-off', on);
         box.querySelector('input').disabled = on;
       }
-      // collision detection master: no detection → no collision events
-      if(t.hasAttribute('data-master')) applyCollDet(!on);
+      spSumSync();
       return;
     }
-    var lbl = e.target.closest('[data-lvl]');
-    if(lbl){ spSetLvl(+lbl.dataset.lvl); return; }
-    var track = e.target.closest('#spLvlTrack');
-    if(track){
-      var r = track.getBoundingClientRect();
-      spSetLvl(Math.max(0, Math.min(2, Math.round((e.clientX - r.left) / r.width * 2))));
-      return;
-    }
-    if(e.target.id === 'spRapid'){
-      var seq = ['x1', 'x2', 'x4', 'x8', 'x16'];
-      e.target.textContent = seq[(seq.indexOf(e.target.textContent) + 1) % seq.length];
-      return;
-    }
-    if(e.target.id === 'spType'){
-      var tq = ['Voxel 5D', 'Voxel 3D', 'Mesh'];
-      e.target.textContent = tq[(tq.indexOf(e.target.textContent) + 1) % tq.length];
+    // Rapid motion, Type: Core's dropdown
+    var dd = e.target.closest('.sp-dd');
+    if(dd){
+      var v = dd.querySelector('.v');
+      showMenu(dd.getBoundingClientRect(), dd.dataset.opts.split('|').map(function(o){
+        return {label:o, cur:o === v.textContent, onPick:function(){ v.textContent = o; spSumSync(); }};
+      }), dd, dd.offsetWidth);
     }
   });
+  blkParams.addEventListener('change', spSumSync);
+  spFoldSync();
   // tolerance sliders: plain drag, Low…High
   simPop.querySelectorAll('.sp-tol-track').forEach(function(tr){
     tr.addEventListener('pointerdown', function(e){
@@ -3877,6 +3976,7 @@
       var up = function(){
         tr.removeEventListener('pointermove', mv);
         tr.removeEventListener('pointerup', up);
+        spSumSync();
       };
       tr.addEventListener('pointermove', mv);
       tr.addEventListener('pointerup', up);
@@ -3890,13 +3990,14 @@
   /* collision detection off → hide collision markers, badge and nav,
      grey out the collision stop-condition and skip its pause events */
   var collDetOn = true;
+  spSumSync();
   function applyCollDet(on){
     collDetOn = on;
     simTl.classList.toggle('nocoll', !on);
     document.getElementById('sbColl').hidden = !on;
     document.getElementById('simCollPrev').hidden = !on;
     document.getElementById('simCollNext').hidden = !on;
-    stopsPop.querySelectorAll('[data-coll]').forEach(function(r){
+    blkDet.querySelectorAll('[data-coll]').forEach(function(r){
       r.classList.toggle('is-disabled', !on);
     });
     simTlSync();
