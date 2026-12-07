@@ -3857,7 +3857,7 @@
   }
   // what a folded head says
   function spTolTxt(i){
-    var tr = blkParams.querySelectorAll('.sp-tol-track')[i], ab = blkParams.querySelectorAll('[data-abs]')[i];
+    var tr = blkParams.querySelectorAll('.sp-body .sp-tol-track')[i], ab = blkParams.querySelectorAll('[data-abs]')[i];
     if(ab.getAttribute('src').indexOf('toggle-on') >= 0)
       return ab.parentElement.querySelector('input').value + ' mm';
     var p = parseFloat(tr.querySelector('.knob').style.left) || 0;
@@ -3874,7 +3874,7 @@
     sum.play = [spOn('[data-k=smooth] .tgl') ? 'Smooth' : '', document.querySelector('#spRapid .v').textContent,
       document.querySelector('#spType .v').textContent].filter(Boolean).join(' · ');
     sum.copies = spOn('[data-k=onemodel] .tgl') ? 'One model' : 'Model per copy';
-    sum.det = sum.play = '';                       // their folded state is the quick row itself
+    sum.det = sum.play = sum.tol = '';                       // their folded state is the quick row itself
     sum.copies = 'One model';                        // the head's switch says on / off
     spGroups().forEach(function(g){
       var s = g.querySelector('.sp-sum'); s.textContent = sum[g.dataset.grp] || ''; s.title = s.textContent;
@@ -3906,6 +3906,20 @@
       });
       var lv = g.querySelector('[data-qlvl] .v');
       if(lv) lv.textContent = ['Holder', 'Machine', 'Hidden nodes'][spLvl];
+      // Tolerances: a mini slider per tolerance, or its value while it is absolute
+      g.querySelectorAll('.sp-qt').forEach(function(t){
+        var i = +t.dataset.ti, real = g.querySelectorAll('.sp-body .sp-tol-track')[i], ab = g.querySelectorAll('.sp-body [data-abs]')[i];
+        var abs = ab.getAttribute('src').indexOf('toggle-on') >= 0, p = real.querySelector('.knob').style.left;
+        t.classList.toggle('abs', abs);
+        t.querySelectorAll('[data-mode]').forEach(function(c){
+          var on = (c.dataset.mode === 'abs') === abs;
+          c.classList.toggle('on', on); c.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+        t.querySelector('.fill').style.width = p; t.querySelector('.knob').style.left = p;
+        var qi = t.querySelector('input');
+        if(document.activeElement !== qi) qi.value = ab.parentElement.querySelector('input').value;
+        t.title = abs ? 'Absolute tolerance' : '';
+      });
       var q = g.querySelector('.sp-qrow');
       if(q && g.dataset.grp === 'det') q.classList.toggle('is-off', !collDetOn);
     });
@@ -3913,6 +3927,14 @@
   function spQuickClick(e){
     var q = e.target.closest('.sp-q'); if(!q) return false;
     var g = q.closest('.sp-grp');
+    // Tolerances: Rel | Abs flips the real "Use absolute tolerance" switch
+    var md = e.target.closest('[data-mode]');
+    if(md){
+      var ab = g.querySelectorAll('.sp-body [data-abs]')[+md.closest('.sp-qt').dataset.ti];
+      if((ab.getAttribute('src').indexOf('toggle-on') >= 0) !== (md.dataset.mode === 'abs'))
+        ab.dispatchEvent(new MouseEvent('click', {bubbles:true}));
+      return true;
+    }
     var px = e.target.closest('[data-proxy]');
     if(px){
       var row = g.querySelector('.sp-body ' + px.dataset.proxy);
@@ -3958,10 +3980,29 @@
       }), dd, dd.offsetWidth);
     }
   });
-  blkParams.addEventListener('change', spSumSync);
+  blkParams.addEventListener('change', function(e){
+    // the folded row's absolute value goes to the real field
+    var t = e.target.closest('.sp-qt');
+    if(t) blkParams.querySelectorAll('.sp-body [data-abs]')[+t.dataset.ti].parentElement.querySelector('input').value = e.target.value;
+    spSumSync();
+  });
+  // the folded row's mini sliders move the real ones
+  blkParams.addEventListener('pointerdown', function(e){
+    var tr = e.target.closest('.sp-qtr'); if(!tr) return;
+    e.preventDefault(); e.stopPropagation();
+    tr.setPointerCapture(e.pointerId);
+    var real = blkParams.querySelectorAll('.sp-body .sp-tol-track')[+tr.closest('.sp-qt').dataset.ti];
+    var set = function(ev){
+      var b = tr.getBoundingClientRect(), p = Math.max(0, Math.min(100, (ev.clientX - b.left) / b.width * 100)) + '%';
+      [tr, real].forEach(function(x){ x.querySelector('.fill').style.width = p; x.querySelector('.knob').style.left = p; });
+    };
+    set(e);
+    var up = function(){ tr.removeEventListener('pointermove', set); tr.removeEventListener('pointerup', up); spSumSync(); };
+    tr.addEventListener('pointermove', set); tr.addEventListener('pointerup', up);
+  });
   spFoldSync();
   // tolerance sliders: plain drag, Low…High
-  simPop.querySelectorAll('.sp-tol-track').forEach(function(tr){
+  simPop.querySelectorAll('.sp-body .sp-tol-track').forEach(function(tr){
     tr.addEventListener('pointerdown', function(e){
       e.preventDefault(); e.stopPropagation();
       tr.setPointerCapture(e.pointerId);

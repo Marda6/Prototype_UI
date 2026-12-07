@@ -754,6 +754,19 @@
 .sp-chip.txt > *{opacity:1;}
 .sp-chip.ic-red{color:var(--th-red-text);}
 .sp-chip.is-disabled{opacity:.4;pointer-events:none;}
+/* folded Tolerances: a 24px line per tolerance — name, then the mini slider or, while absolute, its value */
+.sp-grp.folded .sp-qtol{flex-direction:column;align-items:stretch;gap:0;padding-bottom:2px;}
+.sp-qt{display:flex;align-items:center;gap:8px;height:24px;}
+.sp-ql{flex:0 0 64px;font:400 11px/14px var(--ec-font);color:var(--ec-fg-48);white-space:nowrap;}
+.sp-qt .sp-qtr{flex:1 1 0;min-width:0;margin:0 6px;}
+.sp-qt .sp-qin{display:none;margin-left:0;}
+.sp-qt.abs .sp-qtr{display:none;}
+.sp-qt.abs .sp-qin{display:inline-flex;}
+.sp-qt.abs .sp-qin{flex:1 1 0;min-width:0;}
+.sp-qt.abs .sp-qin input{flex:1 1 0;min-width:0;width:auto;}
+/* Rel | Abs: Core's segmented control at 20px */
+.sp-qt .sp-qmode{flex:0 0 auto;padding:2px;}
+.sp-qt .sp-qmode .ci{width:28px;height:16px;font:400 11px/14px var(--ec-font);}
 /* sub-sections inside a group (Check for, Stop at; the two tolerances) */
 .sp-body > .sp-sec:first-child{margin-top:2px;}
 /* current code line while stepping / playing */
