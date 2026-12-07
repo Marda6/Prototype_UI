@@ -3830,9 +3830,11 @@
     });
   });
   /* folding the groups (Collision detection · Tolerances · Playback · Part copies): a click on the
-     group's head folds it; folded, the head keeps its own switch (Collision detection's) and reads
-     what is set inside on the right, quiet — nothing else to click there. Ctrl+click opens only
-     that group. Kept across reloads, shared by the full and the compact windows */
+     group's head folds it; folded, a group keeps its quick controls (.sp-q, see spQuickSync /
+     spQuickClick): Collision detection — its switch in the head, the level and the Check for |
+     Stop at icon switches; Tolerances — Rel | Abs and a mini slider or the mm field per tolerance;
+     Playback — Smooth · Comp. · Rapid · Type; Part copies — its switch in the head. Ctrl+click opens
+     only that group. Kept across reloads, shared by the full and the compact windows */
   var SP_FOLD = {};
   try { SP_FOLD = JSON.parse(localStorage.getItem('ency.simFold') || '{}') || {}; } catch(e){}
   function spGroups(){ return [].slice.call(document.querySelectorAll('.sp-grp[data-grp]')); }
