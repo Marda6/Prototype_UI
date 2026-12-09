@@ -670,12 +670,15 @@
     // the Toolpath edits tab (tpedit.js) owns the 3D toolpath view: it shows only while the tab is open;
     // the drawing panel (also tpedit.js) shows on the Job tab too
     if(window.tpeTab) window.tpeTab(tab === 'Edits', tab);
-    var H = window.ENCY_HOLES;
+    var H = window.ENCY_HOLES, SK = window.ENCY_STOCK;
     if(H) H.rendered(tab === 'Hole');
+    if(SK) SK.rendered(tab === 'Workpiece');
     if(tab==='Tool'){ renderToolTab(); return; }
     if(tab==='Edits' && window.tpeRender){ titleCtl.innerHTML = ''; irows.classList.remove('ro'); window.tpeRender(); return; }
     // a drilling operation's Hole tab: its holes and the Holes recognition / Hole windows (holes.js)
     if(tab==='Hole' && H){ titleCtl.innerHTML = ''; irows.classList.remove('ro'); H.render(tree.querySelector('.trow.tsel')); return; }
+    // the Workpiece tab: the project's stocks and the selected one's parameters (stock.js)
+    if(tab==='Workpiece' && SK){ titleCtl.innerHTML = ''; irows.classList.remove('ro'); SK.render(tree.querySelector('.trow.tsel')); return; }
     titleCtl.innerHTML = '';
     irows.classList.remove('ro');
     var cfg = PARAMS[tab] || [];

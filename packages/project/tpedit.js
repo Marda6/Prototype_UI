@@ -572,7 +572,15 @@
       if(cur.prevCurve && drawing()) paintCurve(cur.prevCurve.curve, true, c, 0.3, false, e, cur.prevCurve.shape);
       paintRegion(e, c, true, op);
     }
+    // other blocks draw on the same view (stock.js: the workpiece and its sizes)
+    VIEW.layers.forEach(function(fn){ fn(ctx, function(p){ return P(p, c); }, VIEW); });
   }
+  /* the view for other blocks: the part's geometry, the projection (x, y on the view; z — depth, larger nearer),
+     the theme's inks, a repaint; layers — painters called after the part */
+  var VIEW = window.ENCY_VIEW = {G:G, bossR:bossR, stadiumAt:stadiumAt, stadiumLen:stadiumLen, layers:[],
+    P:function(p){ trig(); return P(p, centre()); }, draw:function(){ draw(); },
+    shown:function(){ return shown; }, el:cv,
+    ink:function(a){ return ink(a); }, scene:function(a){ return scene(a); }};
   function poly(pts, c){ ctx.beginPath(); pts.forEach(function(p, i){ var q = P(p, c); if(i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); }
   // the part: the token greys (fg over bg) mixed to a solid colour, so it hides what is behind it
   function grey(k){ var b = TH.base.split(',').map(Number), i = TH.ink.split(',').map(Number); k = inkA(k);

@@ -2663,3 +2663,190 @@ body.thr-rs-nesw,body.thr-rs-nesw *{cursor:nesw-resize !important;}
 .hl-at-thr{grid-area:1 / 3;}
 .hl-at-pl{grid-area:2 / 3;}
 .hl-rec.no-thr .hl-at-pl{grid-area:1 / 3;}
+
+/* ===== Stock window (stock.js) — CAM-2464: one window that makes the workpiece (the Smart Stock Window extension
+   redrawn). The Hole editing window's frame (.arw, .hl-win look), the inspector's rows; the rows' block keeps one
+   height for every kind, so the offer strip, the sizes and the buttons never move. The warehouse — a side panel
+   to the right, behind a hairline ===== */
+.stk{width:352px;z-index:56;}
+.stk.wh-open{width:680px;max-width:calc(100% - 16px);}
+.stk .arw-head{padding:0;cursor:grab;touch-action:none;}
+.stk-whb,.stk-ib{flex:0 0 20px;width:20px;height:20px;margin-left:auto;display:grid;place-items:center;padding:0;border:0;border-radius:4px;
+  background:transparent;color:var(--ec-fg-56);cursor:pointer;}
+.stk-whb:hover,.stk-ib:hover{background:var(--ec-fg-8);color:var(--ec-fg-96);}
+.stk-whb.on{background:var(--ec-fg-12);color:var(--ec-fg-96);}
+.stk-ib svg{width:12px;height:12px;}
+.stk-cols{display:flex;gap:0;min-height:0;}
+.stk-main{flex:0 0 336px;width:336px;display:flex;flex-direction:column;min-width:0;}
+/* the form: one left edge for the title, the labels, the hairline, the offer and the sizes (0 — the window's
+   padding); a fixed label column as wide as the longest label ("Part position"), the controls take the rest.
+   Controls 24px (a window, not the dense inspector: bigger targets), 4px between rows, 12px under the head */
+.stk-rows{display:flex;flex-direction:column;gap:4px;margin-top:12px;}
+.stk-row{display:grid;grid-template-columns:108px minmax(0, 1fr);column-gap:8px;align-items:center;min-height:24px;}
+/* the pictograms (stock.js GL): outline — the stock, .p — the part (filled, quiet), .d — a dashed frame of reference */
+.stk-gl{flex:0 0 16px;display:block;}
+.stk-gl .p{fill:currentColor;fill-opacity:.4;stroke:none;}
+.stk-gl .p.s{stroke:currentColor;}
+.stk-gl .d{stroke-dasharray:1.5 2;stroke-opacity:.72;}
+.stk-l{display:flex;align-items:center;gap:6px;}
+.stk-l > span{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.stk-l .stk-gl{color:var(--ec-fg-56);}
+.stk-ddi{flex:0 0 16px;display:flex;margin-right:6px;color:var(--ec-fg-72);}
+.stk-rule .stk-gl{color:var(--ec-fg-56);}
+.dd-ic .stk-gl{color:currentColor;}
+.stk-l{color:var(--ec-fg-56);font:400 12px/16px var(--ec-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stk-row[data-tip] .stk-l:not(:empty){cursor:help;}
+.stk-row[data-tip] .stk-l:not(:empty):hover{color:var(--ec-fg-96);text-decoration:underline dotted var(--ec-fg-32);text-underline-offset:3px;}
+.stk-c{display:flex;align-items:center;gap:4px;min-width:0;}
+.stk .stk-dd{flex:1 1 0;min-width:0;height:24px;padding:0 4px 0 8px;border:0;border-radius:4px;text-align:left;}
+.stk .stk-dd .v{color:var(--ec-fg-96);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stk .stk-dd.bad{box-shadow:inset 0 0 0 1px var(--tpe-danger);}
+/* a field: the value, a quiet name inside on the left (Side, X, Ø) and the unit on the right */
+.stk-iv{flex:1 1 0;min-width:0;height:24px;box-sizing:border-box;gap:6px;padding:0 8px;}
+.stk-iv:hover{background:var(--ec-fg-8);}
+.stk-iv:focus-within{background:var(--ec-fg-8);box-shadow:inset 0 0 0 1px var(--ec-green);}
+.stk-iv.bad{box-shadow:inset 0 0 0 1px var(--tpe-danger);}
+.stk-iv b{flex:0 1 auto;min-width:0;overflow:hidden;color:var(--ec-fg-48);font:400 12px/16px var(--ec-font);white-space:nowrap;}
+.stk-iv input{flex:1 0 auto;width:0;min-width:18px;padding:0;border:0;outline:0;background:transparent;
+  color:var(--ec-fg-96);font:400 12px/16px var(--ec-font);font-variant-numeric:tabular-nums;}
+.stk-iv b + input{text-align:right;}
+.stk-iv i{flex:0 0 auto;font-style:normal;color:var(--ec-fg-48);font:400 12px/16px var(--ec-font);}
+.stk-trio{flex:1 1 0;min-width:0;display:flex;gap:4px;}
+.stk-slot{flex:1 1 0;min-width:0;}
+.stk-iv.ro,.stk-iv.ro:hover{background:transparent;box-shadow:inset 0 0 0 1px var(--ec-fg-8);}
+.stk-iv.ro input{color:var(--ec-fg-72);cursor:default;}
+.stk-ro{color:var(--ec-fg-96);font:400 12px/16px var(--ec-font);font-variant-numeric:tabular-nums;padding-left:8px;white-space:nowrap;}
+.stk-ro i,.stk-note{font-style:normal;color:var(--ec-fg-48);font:400 12px/16px var(--ec-font);}
+/* Part position: XY seen from above (back on top) — 3 × 3, Z — a column of 3, the axis under each; the pressed
+   side green (the tree's) */
+.stk-row.stk-tall{align-items:start;}
+.stk-row.stk-tall .stk-l{padding-top:4px;}
+.stk-pos{display:flex;align-items:flex-start;gap:16px;padding:2px 0 0 0;}
+.stk-pg{display:flex;flex-direction:column;align-items:flex-start;gap:4px;}
+.stk-grid{display:grid;grid-template-columns:repeat(3, 16px);gap:2px;}
+.stk-zcol{display:flex;flex-direction:column;gap:2px;}
+.stk-grid i,.stk-zcol i{display:block;width:16px;height:16px;border-radius:4px;background:var(--ec-fg-8);cursor:pointer;}
+.stk-zcol i{width:32px;}
+.stk-grid i:hover,.stk-zcol i:hover{background:var(--ec-fg-16);}
+.stk-grid i.on,.stk-zcol i.on{background:var(--st-green);}
+.stk-ax{color:var(--ec-fg-48);font:400 11px/14px var(--ec-font);white-space:nowrap;}
+/* the offer: a quiet card over the sizes; its place is kept when there is none */
+.stk-gap{flex:1 1 auto;}
+.stk-offer{display:flex;align-items:center;gap:4px;height:32px;flex:0 0 32px;box-sizing:border-box;margin-top:12px;padding:0 4px 0 8px;
+  border-radius:6px;visibility:hidden;}
+.stk-offer.on{visibility:visible;background:var(--ec-fg-4);}
+.stk-of-t{flex:1 1 auto;min-width:0;color:var(--ec-fg-72);font:400 12px/16px var(--ec-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stk-of-t b{font-weight:500;color:var(--ec-fg-96);}
+.stk-of-t.ok{color:var(--st-green);}
+.stk-offer .hl-warn-b{height:24px;padding:0 10px;}
+.stk-of-x{flex:0 0 24px;width:24px;height:24px;display:grid;place-items:center;padding:0;border:0;border-radius:4px;background:transparent;color:var(--ec-fg-56);cursor:pointer;}
+.stk-of-x:hover{background:var(--ec-fg-8);color:var(--ec-fg-96);}
+.stk-of-x svg{width:12px;height:12px;}
+.stk .arw-div{margin:8px 0;}
+/* Part / Stock: on the form's grid; the values start where the fields' text starts (8px in) */
+.stk-row.stk-sl{min-height:20px;}
+.stk-sl b{padding-left:8px;color:var(--ec-fg-96);font:500 12px/16px var(--ec-font);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stk-sl b.q{font-weight:400;color:var(--ec-fg-56);}
+.stk-sl b.bad{color:var(--tpe-danger);}
+.stk-sl b i{font-style:normal;font-weight:400;color:var(--ec-fg-56);}
+/* the foot: Save ▾ on its own on the left, Cancel · OK on the right */
+.stk .stk-foot{margin-top:12px;}
+.stk-foot .tconf-btn{min-width:72px;}
+.stk-save{display:flex;align-items:center;justify-content:center;gap:2px;padding:0 4px 0 10px;}
+.stk-save .i16{opacity:.72;}
+/* the warehouse panel */
+.stk-side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;margin:12px 0 0 12px;padding-left:12px;border-left:1px solid var(--ec-fg-8);}
+.stk-side[hidden]{display:none;}
+.stk-wh-head{display:flex;align-items:center;gap:6px;height:24px;}
+.stk-wh-t{color:var(--ec-fg-96);font:500 12px/16px var(--ec-font);}
+.stk-wh-n{color:var(--ec-fg-48);font:400 12px/16px var(--ec-font);font-variant-numeric:tabular-nums;}
+.stk-wh-q{flex:0 0 28px;margin-top:4px;}
+.stk-wh-q svg{flex:0 0 20px;}
+.stk-wh-f{display:flex;align-items:center;gap:2px;margin-top:4px;}
+.stk-side .thr-fit{height:24px;}
+.stk-side .thr-fit:not(.on){box-shadow:inset 0 0 0 1px var(--ec-fg-8);}
+.stk-wh-sort{margin-left:auto;display:flex;align-items:center;}
+.stk-sortb{height:24px;display:flex;align-items:center;gap:2px;padding:0 2px 0 6px;border:0;border-radius:4px;background:transparent;
+  color:var(--ec-fg-72);font:400 12px/16px var(--ec-font);cursor:pointer;}
+.stk-sortb:hover{background:var(--ec-fg-8);color:var(--ec-fg-96);}
+.stk-sortb .i16{opacity:.72;}
+.stk-dir{margin-left:0;}
+.stk-dir.down svg{transform:rotate(180deg);}
+.stk-wh-list{flex:1 1 0;min-height:0;margin:6px -6px 0 0;overflow-y:auto;scrollbar-gutter:stable;display:flex;flex-direction:column;gap:1px;}
+.stk-it{display:flex;align-items:center;gap:8px;min-height:40px;padding:2px 2px 2px 4px;border-radius:4px;cursor:pointer;}
+.stk-it:hover{background:var(--ec-fg-4);}
+.stk-it.sel{background:var(--ec-fg-12);}
+.stk-it.dim{cursor:default;}
+.stk-it.dim .stk-th,.stk-it.dim .stk-it-b{opacity:.48;}
+.stk-it.dim:hover{background:transparent;}
+/* the piece in the Workpiece filter's colour (#FFDF70), the part inside in the ink */
+.stk-th{flex:0 0 44px;}
+.stk-th .b{fill:rgba(255,223,112,.14);stroke:rgba(255,223,112,.72);stroke-width:1;stroke-linejoin:round;}
+.stk-th .e{fill:none;stroke:rgba(255,223,112,.72);stroke-width:1;stroke-linejoin:round;}
+.stk-th .e.t{fill:rgba(255,223,112,.1);}
+.stk-th .p{fill:var(--ec-fg-24);stroke:var(--ec-fg-48);stroke-width:.75;}
+.stk-it-b{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;}
+.stk-it-n{display:flex;align-items:baseline;gap:6px;color:var(--ec-fg-96);font:400 12px/16px var(--ec-font);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.stk-it-n i{font-style:normal;color:var(--ec-fg-56);}
+.stk-it-n i.none{color:var(--ec-amber, #ebc14a);}
+.stk-it-d,.stk-it-w{color:var(--ec-fg-56);font:400 11px/14px var(--ec-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stk-it-w{color:var(--ec-fg-48);}
+.stk-del{visibility:hidden;margin-left:0;}
+.stk-it:hover .stk-del,.stk-rule:hover .stk-del{visibility:visible;}
+.stk-del-q{flex:0 0 auto;height:20px;padding:0 6px;border:0;border-radius:4px;cursor:pointer;background:var(--tpe-danger-bg);
+  color:var(--tpe-danger);font:500 12px/16px var(--ec-font);}
+.stk-wh-sec{margin-top:8px;padding:2px 4px;color:var(--ec-fg-56);font:500 12px/16px var(--ec-font);}
+.stk-rule{display:flex;align-items:center;gap:4px;height:24px;flex:0 0 24px;padding:0 2px 0 4px;border-radius:4px;cursor:pointer;
+  color:var(--ec-fg-72);font:400 12px/16px var(--ec-font);}
+.stk-rule span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stk-rule:hover{background:var(--ec-fg-4);color:var(--ec-fg-96);}
+.stk-rule.sel{background:var(--ec-fg-12);color:var(--ec-fg-96);}
+.stk-wh-none,.stk-wh-off{padding:4px;color:var(--ec-fg-48);font:400 12px/18px var(--ec-font);}
+.stk-wh-off{margin-top:4px;color:var(--ec-amber, #ebc14a);}
+.stk-tip{max-width:260px;}
+/* the view: the stock's sizes as chips at its edges — drag / wheel; the side the part is pressed to after it */
+.stk-chips{position:absolute;inset:0;pointer-events:none;z-index:3;}
+.stk-chip3{position:absolute;transform:translate(-50%, -50%);display:flex;align-items:center;gap:4px;height:20px;padding:0 6px;border-radius:4px;
+  background:var(--pop-bg);box-shadow:inset 0 0 0 1px rgba(255,223,112,.4);color:var(--ec-fg-96);
+  font:400 11px/14px var(--ec-font);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:auto;cursor:ew-resize;user-select:none;}
+.stk-chip3:hover{box-shadow:inset 0 0 0 1px rgba(255,223,112,.8);}
+.stk-chip3.ro{cursor:default;box-shadow:inset 0 0 0 1px var(--ec-fg-12);}
+.stk-anc{font-weight:400;padding:0 4px;margin-right:-4px;border-radius:2px;background:var(--ec-fg-8);color:var(--ec-fg-72);cursor:pointer;}
+.stk-anc:hover{background:var(--ec-fg-16);color:var(--ec-fg-96);}
+body.stk-dragging,body.stk-dragging *{cursor:ew-resize !important;user-select:none;}
+
+/* the inspector's Workpiece tab (stock.js renderIns): the project's stocks — rows as the inspector's (24px, radius 6,
+   6px in), the node's one lit — then the window's form at the inspector's density (20px controls, 2px apart) */
+.stk-ins{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.stk-cap{display:flex;align-items:center;gap:8px;padding:2px 6px 4px;color:var(--ec-fg-48);font:400 11px/16px var(--ec-font);}
+.stk-cap span{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stk-cap i{font-style:normal;color:var(--st-green);}
+.stk-list{display:flex;flex-direction:column;gap:1px;}
+.stk-li{display:flex;align-items:center;gap:6px;height:24px;flex:0 0 24px;padding:0 2px 0 6px;border-radius:6px;cursor:pointer;min-width:0;}
+.stk-li:hover{background:var(--ec-fg-8);}
+.stk-li.sel{background:var(--ec-fg-12);}
+.stk-li .stk-gl{color:var(--ec-fg-56);}
+.stk-li.sel .stk-gl{color:var(--ec-fg-96);}
+.stk-li-n{flex:1 1 auto;min-width:0;color:var(--ec-fg-72);font:400 12px/16px var(--ec-font);font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stk-li.sel .stk-li-n{color:var(--ec-fg-96);}
+.stk-li-u{flex:0 1 auto;min-width:0;color:var(--ec-fg-48);font:400 11px/16px var(--ec-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stk-li-m{flex:0 0 20px;width:20px;height:20px;display:grid;place-items:center;padding:0;border:0;border-radius:4px;background:transparent;
+  color:var(--ec-fg-56);cursor:pointer;visibility:hidden;}
+.stk-li:hover .stk-li-m,.stk-li-m.dd-open{visibility:visible;}
+.stk-li-m:hover{background:var(--ec-fg-12);color:var(--ec-fg-96);}
+.stk-li-none{padding:4px 6px;color:var(--ec-fg-48);font:400 12px/18px var(--ec-font);}
+.stk-li-none b{font-weight:500;color:var(--ec-fg-72);}
+.stk-ins-div{margin:6px 0;}
+.stk-ins .stk-rows{margin-top:0;gap:2px;}
+.stk-ins .stk-row{grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr);column-gap:4px;padding:0 2px 0 6px;}
+.stk-ins .stk-row.stk-sl{min-height:20px;}
+.stk-ins .stk-iv,.stk-ins .stk-dd{height:20px;}
+.stk-ins .stk-iv{padding:0 4px 0 6px;gap:4px;}
+.stk-ins .stk-dd{padding:0 2px 0 6px;}
+.stk-ins .stk-trio{gap:2px;}
+.stk-ins .stk-sl b{padding-left:6px;}
+.stk-ins .stk-grid{grid-template-columns:repeat(3, 14px);}
+.stk-ins .stk-grid i{width:14px;height:14px;}
+.stk-ins .stk-zcol i{width:28px;height:14px;}
+.stk-ins .stk-pos{gap:12px;}
