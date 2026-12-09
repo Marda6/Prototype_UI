@@ -537,7 +537,9 @@
   /* ---------- typing, the wheel, Enter — in the window and in the inspector alike ---------- */
   function onForm(type, fn, opt){
     rowsEl.addEventListener(type, fn, opt);
-    INSP.irows.addEventListener(type, function(e){ if(type === 'mouseleave' || (e.target.closest && e.target.closest('.stk-ins .stk-rows'))) fn(e); }, opt);
+    // a click in the inspector: captured — before app.js's own dropdown handler on #irows, which would open the
+    // inspector's generic menu (and ours would close it); the form's handler stops it there
+    INSP.irows.addEventListener(type, function(e){ if(type === 'mouseleave' || (e.target.closest && e.target.closest('.stk-ins .stk-rows'))) fn(e); }, type === 'click' ? true : opt);
   }
   function setKey(k, v){ var p = k.split('.'); S[p[0]][p[1]] = v; }
   // the same field in the other form (window ↔ inspector) shows the value too
