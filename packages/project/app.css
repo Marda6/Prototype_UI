@@ -2762,7 +2762,7 @@ body.thr-rs-nesw,body.thr-rs-nesw *{cursor:nesw-resize !important;}
 .stk-wh-n{color:var(--ec-fg-48);font:400 12px/16px var(--ec-font);font-variant-numeric:tabular-nums;}
 .stk-wh-q{flex:0 0 28px;margin-top:4px;}
 .stk-wh-q svg{flex:0 0 20px;}
-.stk-wh-f{display:flex;align-items:center;gap:2px;margin-top:4px;}
+.stk-wh-f{display:flex;align-items:center;gap:2px;margin-top:8px;}
 .stk-side .thr-fit{height:24px;}
 .stk-side .thr-fit:not(.on){box-shadow:inset 0 0 0 1px var(--ec-fg-8);}
 .stk-wh-sort{margin-left:auto;display:flex;align-items:center;}
@@ -2772,7 +2772,7 @@ body.thr-rs-nesw,body.thr-rs-nesw *{cursor:nesw-resize !important;}
 .stk-sortb .i16{opacity:.72;}
 .stk-dir{margin-left:0;}
 .stk-dir.down svg{transform:rotate(180deg);}
-.stk-wh-list{flex:1 1 0;min-height:0;margin:6px -6px 0 0;overflow-y:auto;scrollbar-gutter:stable;display:flex;flex-direction:column;gap:1px;}
+.stk-wh-list{flex:1 1 0;min-height:0;margin:8px -6px 0 0;padding-top:4px;border-top:1px solid var(--ec-fg-8);overflow-y:auto;scrollbar-gutter:stable;display:flex;flex-direction:column;gap:1px;}
 .stk-it{display:flex;align-items:center;gap:8px;min-height:40px;padding:2px 2px 2px 4px;border-radius:4px;cursor:pointer;}
 .stk-it:hover{background:var(--ec-fg-4);}
 .stk-it.sel{background:var(--ec-fg-12);}
@@ -2818,25 +2818,9 @@ body.stk-dragging,body.stk-dragging *{cursor:ew-resize !important;user-select:no
 /* the inspector's Workpiece tab (stock.js renderIns): the project's stocks — rows as the inspector's (24px, radius 6,
    6px in), the node's one lit — then the window's form at the inspector's density (20px controls, 2px apart) */
 .stk-ins{display:flex;flex-direction:column;gap:1px;min-width:0;}
-.stk-cap{display:flex;align-items:center;gap:8px;padding:2px 6px 4px;color:var(--ec-fg-48);font:400 11px/16px var(--ec-font);}
-.stk-cap span{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.stk-cap i{font-style:normal;color:var(--st-green);}
-.stk-list{display:flex;flex-direction:column;gap:1px;}
-.stk-li{display:flex;align-items:center;gap:6px;height:24px;flex:0 0 24px;padding:0 2px 0 6px;border-radius:6px;cursor:pointer;min-width:0;}
-.stk-li:hover{background:var(--ec-fg-8);}
-.stk-li.sel{background:var(--ec-fg-12);}
-.stk-li .stk-gl{color:var(--ec-fg-56);}
-.stk-li.sel .stk-gl{color:var(--ec-fg-96);}
-.stk-li-n{flex:1 1 auto;min-width:0;color:var(--ec-fg-72);font:400 12px/16px var(--ec-font);font-variant-numeric:tabular-nums;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.stk-li.sel .stk-li-n{color:var(--ec-fg-96);}
-.stk-li-u{flex:0 1 auto;min-width:0;color:var(--ec-fg-48);font:400 11px/16px var(--ec-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.stk-li-m{flex:0 0 20px;width:20px;height:20px;display:grid;place-items:center;padding:0;border:0;border-radius:4px;background:transparent;
-  color:var(--ec-fg-56);cursor:pointer;visibility:hidden;}
-.stk-li:hover .stk-li-m,.stk-li-m.dd-open{visibility:visible;}
-.stk-li-m:hover{background:var(--ec-fg-12);color:var(--ec-fg-96);}
-.stk-li-none{padding:4px 6px;color:var(--ec-fg-48);font:400 12px/18px var(--ec-font);}
-.stk-li-none b{font-weight:500;color:var(--ec-fg-72);}
+
+
+
 .stk-ins-div{margin:6px 0;}
 .stk-ins .stk-rows{margin-top:0;gap:2px;}
 .stk-ins .stk-row{grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr);column-gap:4px;padding:0 2px 0 6px;}
@@ -2850,3 +2834,64 @@ body.stk-dragging,body.stk-dragging *{cursor:ew-resize !important;user-select:no
 .stk-ins .stk-grid i{width:14px;height:14px;}
 .stk-ins .stk-zcol i{width:28px;height:14px;}
 .stk-ins .stk-pos{gap:12px;}
+
+/* the warehouse window (the inspector's title button): the Stock window's side panel moved in; at the free view's
+   bottom-left — next to the inspector it serves — the list scrolls inside a fixed height */
+.stk.stk-whw{width:360px;top:auto;bottom:8px;height:min(460px, calc(100% - 16px));}
+.stk-whw-b{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
+.stk-whw .stk-side{margin:8px 0 0;padding:0;border:0;}
+.stk-whw .stk-wh-t{display:none;}
+
+/* the warehouse list's top: the search and Refresh on one 28px line; the filters carry their counts (quiet) */
+.stk-wh-top{display:flex;align-items:center;gap:4px;}
+.stk-wh-top .stk-wh-q{flex:1 1 auto;margin-top:0;}
+.stk-refr{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:4px;
+  background:transparent;color:var(--ec-fg-56);cursor:pointer;}
+.stk-refr:hover{background:var(--ec-fg-8);color:var(--ec-fg-96);}
+.stk-chip{display:flex;align-items:center;gap:4px;padding:0 6px;}
+.stk-chip i{font-style:normal;color:var(--ec-fg-48);font-variant-numeric:tabular-nums;}
+.stk-chip.on i{color:var(--ec-fg-72);}
+/* a piece: always two lines, one height (40px) — name and quantity, then material · place · whose */
+.stk-it{height:40px;flex:0 0 40px;box-sizing:border-box;min-height:0;}
+.stk-it-n > span{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.stk-it-n i{flex:0 0 auto;}
+
+/* the Workpiece tab's head: the node's stock — kind · name · where it comes from — and its buttons (Edit, ⋯ / Own
+   stock); 24px, the inspector's row metrics */
+.stk-head{display:flex;align-items:center;gap:6px;height:24px;flex:0 0 24px;padding:0 2px 0 6px;border-radius:6px;min-width:0;}
+.stk-head .stk-gl{color:var(--ec-fg-72);}
+.stk-hn{flex:0 1 auto;min-width:0;color:var(--ec-fg-96);font:500 12px/16px var(--ec-font);font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stk-from{flex:1 1 auto;min-width:0;color:var(--ec-fg-48);font:400 11px/16px var(--ec-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stk-note{flex:1 1 auto;min-width:0;color:var(--st-green);font:400 11px/16px var(--ec-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;}
+.stk-hb{flex:0 0 auto;height:20px;padding:0 8px;border:0;border-radius:4px;background:var(--ec-fg-8);color:var(--ec-fg-96);
+  font:400 12px/16px var(--ec-font);cursor:pointer;white-space:nowrap;}
+.stk-hb:hover{background:var(--ec-fg-12);}
+/* read-only until Edit: the same rows, the controls quiet and inert (the labels keep their hints) */
+.stk-ins.ro .stk-c{pointer-events:none;}
+.stk-ins.ro .stk-iv,.stk-ins.ro .stk-dd{background:transparent;}
+.stk-ins.ro .stk-dd .i16{visibility:hidden;}
+.stk-ins.ro .stk-dd .v,.stk-ins.ro .stk-iv input{color:var(--ec-fg-72);}
+.stk-ins.ro .stk-grid i:not(.on),.stk-ins.ro .stk-zcol i:not(.on){background:var(--ec-fg-4);}
+/* no stock anywhere up the tree: what a stock set here does, and the two ways to make one */
+.stk-empty-st{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 12px 16px;text-align:center;}
+.stk-empty-st > .stk-gl{flex:0 0 24px;width:24px;height:24px;color:var(--ec-fg-32);margin-bottom:4px;}
+.stk-empty-st b{color:var(--ec-fg-96);font:500 12px/16px var(--ec-font);}
+.stk-empty-st span{color:var(--ec-fg-56);font:400 12px/16px var(--ec-font);max-width:240px;}
+.stk-empty-b{display:flex;flex-direction:column;gap:4px;width:100%;max-width:240px;margin-top:12px;}
+.stk-empty-b .stk-tile{width:100%;}
+
+/* the empty window (no stock anywhere up the tree): the kind's placeholder quiet, the kinds as tiles in the menu's
+   groups — a caption, then two columns of 28px buttons with their signs; OK waits for a choice */
+.stk .stk-dd.ph .v{color:var(--ec-fg-48);}
+.stk-start{display:flex;flex-direction:column;margin-top:4px;}
+.stk-cap2{padding:8px 0 4px;color:var(--ec-fg-48);font:400 11px/14px var(--ec-font);}
+.stk-tiles{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.stk-tile{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border:0;border-radius:4px;background:var(--ec-fg-4);
+  color:var(--ec-fg-96);font:400 12px/16px var(--ec-font);text-align:left;cursor:pointer;min-width:0;}
+.stk-tile span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.stk-tile .stk-gl{color:var(--ec-fg-72);}
+.stk-tile:hover{background:var(--ec-fg-8);}
+.stk-tile:hover .stk-gl{color:var(--ec-fg-96);}
+.stk-tile:disabled{opacity:.4;cursor:default;background:var(--ec-fg-4);}
+.stk-foot .tconf-btn.thr-ok:disabled{opacity:.4;cursor:default;}

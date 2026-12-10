@@ -30,10 +30,10 @@
     plate:'<rect x="1.5" y="5.5" width="13" height="5" rx="1"/><rect class="p" x="5" y="7" width="6" height="2"/>',
     cast:'<rect x="2.5" y="3.5" width="11" height="9" rx="3.5"/><rect class="p" x="5" y="6" width="6" height="4"/>',
     fbox:'<rect x="2.5" y="6.5" width="11" height="7" rx="1"/><path d="M2.5 2.5v2.5M13.5 2.5v2.5M2.5 3.75h11"/>',
-    fbar:'<circle cx="8" cy="8" r="5.5"/><path d="M4.1 11.9l7.8-7.8"/>',
+    fbar:'<circle cx="8" cy="8" r="5.5"/><path d="M5 8h6M5 6.75v2.5M11 6.75v2.5"/>',
     ftube:'<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.25"/>',
-    // the warehouse: a rack — two uprights, a shelf — with a box and a bar on it
-    wh:'<path d="M2.5 2.5v11M13.5 2.5v11M2.5 8.5h11"/><rect x="4.5" y="5" width="4" height="3.5"/><circle cx="10.75" cy="11.25" r="2.25"/>',
+    // the warehouse: stock kept in a stack — two pieces below, one on them (reads at 16px; a rack did not)
+    wh:'<rect x="2" y="8.5" width="5.5" height="5" rx=".75"/><rect x="8.5" y="8.5" width="5.5" height="5" rx=".75"/><rect x="5.25" y="2.5" width="5.5" height="5" rx=".75"/>',
     pstock:'<path d="M1.5 8h5M3.5 6l-2 2 2 2"/><rect x="8.5" y="4.5" width="6" height="7" rx="1"/>',
     presult:'<path d="M1.5 8h5M3.5 6l-2 2 2 2"/><path d="M8.5 11.5v-7h3V8h3v3.5z"/>',
     // the rows
@@ -44,13 +44,21 @@
     orient:'<rect class="d" x="2.5" y="2.5" width="11" height="11" rx="1"/><path d="M8 3.5l4.5 4.5L8 12.5 3.5 8z"/>',
     pos:'<rect x="2.5" y="2.5" width="11" height="11" rx="1"/><rect class="p" x="4.5" y="8.5" width="4" height="3"/>',
     part:'<rect class="p s" x="3.5" y="5" width="9" height="6" rx=".5"/>',
-    stock:'<rect x="2.5" y="3.5" width="11" height="9" rx="1"/><rect class="p" x="5" y="6" width="6" height="4"/>',
+    // the result's pair: Part — the filled shape, Stock — the outline alone
+    stock:'<rect x="2.5" y="3.5" width="11" height="9" rx="1"/>',
+    // the kind row's own: kinds side by side — a block and a bar
+    kind:'<rect x="2" y="4.5" width="6" height="7" rx=".75"/><circle cx="11.25" cy="8" r="2.75"/>',
+    // a fixed size: the piece and its two dimension lines
+    dims:'<rect x="6" y="2.5" width="7.5" height="7.5" rx=".75"/><path d="M6 12.5v2M13.5 12.5v2M6 13.5h7.5M1.5 2.5h2M1.5 10h2M2.5 2.5V10"/>',
+    // the offset of a pressed side: the side, the gap measured, the part
+    gap:'<path d="M2.5 2.5v11M4.5 6.75v2.5M8 6.75v2.5M4.5 8H8"/><rect class="p" x="10" y="4.5" width="3.5" height="7"/>',
     rule:'<path d="M4.5 2.5h7v11L8 11l-3.5 2.5z"/>'
   };
   function gl(k){ return '<svg class="stk-gl" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round">' + (GL[k] || '') + '</svg>'; }
   // a row's pictogram by what it sets (TIPS' keys)
-  var ROW_GL = {offs:'offs', radial:'offs', side:'offs', all:'offs', saw:'offs', foff:'pos', poff:'offs', cast:'cast',
-    sz:'size', xysz:'xy', thick:'thick', orient:'orient', pos:'pos', fsize:'fbox', item:'wh'};
+  // one sign per parameter — a kind's sign shows only in the Stock field and the menu
+  var ROW_GL = {kind:'kind', offs:'offs', radial:'offs', side:'offs', all:'offs', saw:'offs', poff:'offs', cast:'offs',
+    foff:'gap', sz:'size', xysz:'xy', thick:'thick', orient:'orient', pos:'pos', fsize:'dims', item:'dims'};
   // the inspector row's button: the stock round the part; the head's: the warehouse (inline: stroke in the text's colour)
   var ICON = gl('stock'), WH = gl('wh');
   var SEARCH = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="9" cy="9" r="4.2" stroke-opacity=".56"/><path d="M12.2 12.2l3.3 3.3" stroke-opacity=".56"/></svg>';
@@ -132,7 +140,9 @@
   var KINDS = {
     box:{t:'Box', g:'round'}, bar:{t:'Bar', g:'round'}, plate:{t:'Plate', g:'round'}, cast:{t:'Casting', g:'round'},
     fbox:{t:'Box of a fixed size', g:'fixed'}, fbar:{t:'Bar of a fixed size', g:'fixed'}, ftube:{t:'Tube of a fixed size', g:'fixed'},
-    wh:{t:'From your warehouse', g:'taken'}, pstock:{t:'Previous operation\'s stock', g:'taken'}, presult:{t:'Previous operation\'s result', g:'taken'}
+    wh:{t:'From your warehouse', g:'taken'}, pstock:{t:'Previous operation\'s stock', g:'taken'}, presult:{t:'Previous operation\'s result', g:'taken'},
+    // the empty window: a node with no stock anywhere up the tree — nothing chosen yet
+    none:{t:'Choose what the stock is', g:'none'}
   };
   function fresh(){
     var mm = INCH ? function(i){ return ui(i); } : function(m){ return m; };
@@ -167,6 +177,7 @@
   }
   function compute(s){
     var k = s.kind, r;
+    if(k === 'none') return null;
     if(k === 'box'){
       var b = s.box, sd = b.offs === 'none' ? 0 : b.offs === 'all' ? b.all : b.side,
           tp = b.offs === 'none' ? 0 : b.offs === 'all' ? b.all : b.top, bt = b.offs === 'none' ? 0 : b.offs === 'all' ? b.all : b.bottom;
@@ -269,6 +280,7 @@
 
   // a rule: how a stock round the part is made — its kind and values; its name says it ("Box +1, top 1 · 5 mm")
   function ruleOf(s){
+    if(!s) return null;
     var k = s.kind;
     if(k === 'box') return {kind:k, v:copy(s.box)};
     if(k === 'bar') return {kind:k, v:copy(s.bar)};
@@ -304,20 +316,25 @@
   }
   function ruleCur(){ var r = ruleOf(S); return rules.filter(function(x){ return sameRule(x, r); })[0] || null; }
 
-  /* ---------- the project's stocks: one list (ENCY's model tree keeps them as Workpiece items); a setup / part /
-     operation uses one of them (USE: tree row id → stock id), several may use the same one. In memory.
-     S — the stock being edited: the window's session copy while it is open, else the inspector's stock itself
-     (the inspector applies at once, as every inspector row) ---------- */
-  var LIST = [], USE = {}, seq = 0, node = null, S = null, editId = null, isNew = false;
-  function stockById(id){ return LIST.filter(function(x){ return x.id === id; })[0] || null; }
-  function usedBy(row){ return row ? stockById(USE[row.dataset.id]) : null; }
-  function addStock(st){ var x = {id:'s' + (++seq), S:st}; LIST.push(x); return x; }
-  function nameOf(st){ var k = S; S = st; var n = compute(st).name; S = k; return n; }
-  // the tree rows that use a stock, by their names ("Setup 2, Setup 3")
-  function users(id){
-    return Object.keys(USE).filter(function(k){ return USE[k] === id; }).map(function(k){
-      var r = tree.querySelector('.trow[data-id="' + k + '"] .rlabel span'); return r ? r.textContent.trim() : ''; }).filter(Boolean);
+  /* ---------- the stocks, as ENCY keeps them: no project list — a stock belongs to a part; a part without one takes
+     its setup's, a setup without one the machine's (two stocks are mostly two parts, each with its own Workpiece
+     tab). OWN: tree row id → its own stock. An operation has its own or starts from the previous one's result.
+     S — the stock being edited: the window's session copy while it is open, else the inspector's (its own one,
+     changed in place while the tab's Edit is on; an inherited one is only shown) ---------- */
+  var OWN = {}, node = null, S = null, isNew = false;
+  function own(row){ return row ? OWN[row.dataset.id] || null : null; }
+  function parentRow(row){ var p = row && row.dataset.parent; return p ? tree.querySelector('.trow[data-id="' + p + '"]') : null; }
+  function rowName(row){ var n = row && row.querySelector('.rlabel span'); return n ? n.textContent.trim() : ''; }
+  // the stock that holds for a row: its own, else the nearest one up the tree (part → setup → machine); an operation
+  // does not inherit — without its own it starts from the previous operation's result
+  function holds(row){
+    if(!row) return null;
+    if(OWN[row.dataset.id]) return {S:OWN[row.dataset.id], from:row};
+    if(row.dataset.type === 'operation') return null;
+    for(var r = parentRow(row); r; r = parentRow(r)) if(OWN[r.dataset.id]) return {S:OWN[r.dataset.id], from:r};
+    return null;
   }
+  function nameOf(st){ var k = S; S = st; var r = compute(st); S = k; return r ? r.name : 'No stock yet'; }
   function sel(){ return tree.querySelector('.trow.tsel'); }
   function firstSetup(row){ var s = tree.querySelector('.trow[data-type="setup"]'); return !row || row === s; }
   function prevOk(){ return !(node && node.dataset.type === 'setup' && firstSetup(node)) && !(node && node.dataset.type === 'machine'); }
@@ -354,13 +371,14 @@
     return f;
   }
   // the head drags it; a double-click brings it back
-  (function(){
+  function dragBy(win){
     var head = win.querySelector('.arw-head');
     head.addEventListener('pointerdown', function(e){
       if(e.button !== 0 || e.target.closest('button')) return;
       e.preventDefault();
       var x0 = e.clientX, y0 = e.clientY, l0 = win.offsetLeft, t0 = win.offsetTop, v = vp.getBoundingClientRect();
       document.body.classList.add('thr-moving');
+      win.style.top = t0 + 'px'; win.style.bottom = 'auto';   // a window anchored to the bottom moves by its top
       function mv(ev){
         win.style.left = clamp(l0 + ev.clientX - x0, 8, v.width - win.offsetWidth - 8) + 'px';
         win.style.top = clamp(t0 + ev.clientY - y0, 8, v.height - win.offsetHeight - 8) + 'px';
@@ -368,8 +386,9 @@
       function up(){ document.body.classList.remove('thr-moving'); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }
       addEventListener('pointermove', mv); addEventListener('pointerup', up);
     });
-    head.addEventListener('dblclick', function(e){ if(!e.target.closest('button')){ win.style.left = ''; win.style.top = ''; } });
-  })();
+    head.addEventListener('dblclick', function(e){ if(!e.target.closest('button')){ win.style.left = ''; win.style.top = ''; win.style.bottom = ''; } });
+  }
+  dragBy(win);
   function isOpen(){ return win.classList.contains('open'); }
 
   /* ---------- the form: label column + controls (24px), the hint is the label's tooltip ---------- */
@@ -399,7 +418,7 @@
   /* a row of the form: the label in a fixed column flush with the title, the control in the rest; the hint is the
      label's own tooltip (no "i" slot — it pushed every label in) */
   function row(tip, label, ctl, cls){
-    return '<div class="stk-row' + (cls ? ' ' + cls : '') + '" data-tip="' + tip + '"><span class="stk-l">' + (label ? gl(tip === 'kind' ? 'stock' : ROW_GL[tip]) + '<span>' + label + '</span>' : '') + '</span>' +
+    return '<div class="stk-row' + (cls ? ' ' + cls : '') + '" data-tip="' + tip + '"><span class="stk-l">' + (label ? gl(ROW_GL[tip]) + '<span>' + label + '</span>' : '') + '</span>' +
       '<div class="stk-c">' + ctl + '</div></div>';
   }
   // a field: Core's input at 24px; opt.pre — a quiet name inside on the left (Side, X, Ø), the unit on the right
@@ -440,8 +459,23 @@
     if(S.kind === 'wh' && whItem()) return 'Warehouse: ' + itemName(whItem());
     return KINDS[S.kind].t;
   }
+  // a tile's word: short — its group's caption says the rest ("Fixed size" · Box)
+  var TILE = {wh:'Warehouse', presult:'Previous result'};
+  function tile(k){ return '<button class="stk-tile" data-kind="' + k + '" title="' + esc(KINDS[k].t) + '">' + gl(k) + '<span>' + (TILE[k] || KINDS[k].t.replace(' of a fixed size', '')) + '</span></button>'; }
   function build(){
-    var k = S.kind, h = row('kind', 'Stock', dd('kind', kindLabel(), '', S.kind));
+    var k = S.kind, h = row('kind', 'Stock', dd('kind', kindLabel(), '', k === 'none' ? '' : S.kind));
+    if(k === 'none'){
+      h = h.replace('stk-dd"', 'stk-dd ph"');
+      var no = prevOk() ? '' : ' disabled title="The first setup has no previous operation"';
+      h += '<div class="stk-start">' +
+        '<div class="stk-cap2">Round the part</div><div class="stk-tiles">' + ['box', 'bar', 'plate', 'cast'].map(tile).join('') + '</div>' +
+        '<div class="stk-cap2">Fixed size</div><div class="stk-tiles">' + ['fbox', 'fbar', 'ftube'].map(tile).join('') + '</div>' +
+        '<div class="stk-cap2">Taken</div><div class="stk-tiles">' + tile('wh') +
+          tile('presult').replace('<button', '<button' + no) + '</div></div>';
+      forms().forEach(function(f){ f.rows.innerHTML = h; });
+      if(!isOpen()) rowsEl.innerHTML = h;
+      sync(); return;
+    }
     if(k === 'box'){
       var b = S.box;
       // the offsets are one group: how they are set, then their values on one line under it
@@ -502,7 +536,7 @@
   function fitRows(){
     var keepK = S.kind, keepWh = S.wh.id, max = 0, main = win.querySelector('.stk-main');
     main.style.minHeight = '';
-    ['box', 'bar', 'plate', 'cast', 'fbox', 'fbar', 'ftube', 'wh', 'pstock'].forEach(function(k){
+    ['none', 'box', 'bar', 'plate', 'cast', 'fbox', 'fbar', 'ftube', 'wh', 'pstock'].forEach(function(k){
       S.kind = k; if(k === 'wh' && !S.wh.id){ var f0 = smallestFit(); S.wh.id = f0 ? f0.id : null; }
       build(); max = Math.max(max, rowsEl.offsetHeight);
     });
@@ -513,9 +547,10 @@
   // the parts that follow every change: the sizes at the bottom, the kind's caption, the view
   function sync(){
     var r = compute(S);
-    var sumH =
+    var sumH = !r ? '<div class="stk-row stk-sl"><span class="stk-l">' + gl('part') + '<span>Part</span></span><b class="q">' + size3(PART.w, PART.d, PART.h) + '</b></div>' +
+      '<div class="stk-row stk-sl"><span class="stk-l">' + gl('stock') + '<span>Stock</span></span><b class="q">—</b></div>' :
       '<div class="stk-row stk-sl"><span class="stk-l">' + gl('part') + '<span>Part</span></span><b class="q">' + size3(PART.w, PART.d, PART.h) + '</b></div>' +
-      '<div class="stk-row stk-sl"><span class="stk-l">' + gl(S.kind) + '<span>Stock</span></span><b' + (r.thin ? ' class="bad" title="Thinner than the part"' : '') + '>' + dims(r) +
+      '<div class="stk-row stk-sl"><span class="stk-l">' + gl('stock') + '<span>Stock</span></span><b' + (r.thin ? ' class="bad" title="Thinner than the part"' : '') + '>' + dims(r) +
         (r.ang || r.turned ? '<i> · turned ' + (r.turned ? 90 : trim(r.ang, 1)) + '°</i>' : S.kind !== 'wh' && ((S.kind === 'box' && S.box.orient === 'min') || (S.kind === 'plate' && S.plate.orient === 'min')) ? '<i> · along X/Y is the smallest</i>' : '') + '</b></div>';
     var F = forms(); if(!isOpen()) F.push({rows:rowsEl, sum:sumEl});
     F.forEach(function(f){
@@ -529,6 +564,7 @@
     });
     insListSync();
     whBtn.classList.toggle('on', !side.hidden);
+    var okB = win.querySelector('#stkOk'); okB.disabled = S.kind === 'none'; okB.title = S.kind === 'none' ? 'Choose what the stock is first' : 'OK (Ctrl+Enter)';
     offerSync();
     if(!side.hidden) sideList();
     if(VIEW) VIEW.draw();
@@ -592,7 +628,7 @@
     ['fbox', 'fbar', 'ftube'].forEach(function(k){ it.push(opt(KINDS[k].t, S.kind === k, function(){ seedFixed(S); S.kind = k; }, {icon:gl(k)})); });
     it.push({head:'Taken'});
     var wi = whItem();
-    it.push(opt(wi ? 'Warehouse: ' + itemName(wi) : KINDS.wh.t, S.kind === 'wh', function(){ if(!isOpen()){ open(insNode || sel()); } takeSmallest(); sideOpen(true); if(insOn) renderIns(); }, {icon:gl('wh')}));
+    it.push(opt(wi ? 'Warehouse: ' + itemName(wi) : KINDS.wh.t, S.kind === 'wh', function(){ takeSmallest(); if(isOpen()) sideOpen(true); else whwOpen(true); if(insOn && !isOpen()) renderIns(); }, {icon:gl('wh')}));
     var no = prevOk() ? {} : {dis:true, title:'The first setup has no previous operation'};
     it.push(opt(KINDS.pstock.t, S.kind === 'pstock', function(){ S.kind = 'pstock'; }, Object.assign({icon:gl('pstock')}, no)));
     it.push(opt(KINDS.presult.t, S.kind === 'presult', function(){ S.kind = 'presult'; }, Object.assign({icon:gl('presult')}, no)));
@@ -600,6 +636,13 @@
   }
   function applyRule(r){ S.kind = r.kind; var v = copy(r.v); for(var k in v) S[r.kind][k] = v[k]; }
   onForm('click', function(e){
+    var tl = e.target.closest('.stk-tile');
+    if(tl){
+      e.stopPropagation(); if(tl.disabled) return;
+      var kk = tl.dataset.kind;
+      if(kk === 'wh'){ takeSmallest(); if(isOpen()) sideOpen(true); else whwOpen(true); build(); return; }
+      seedFixed(S); S.kind = kk; build(); return;
+    }
     var d = e.target.closest('.stk-dd');
     if(d){
       e.stopPropagation();
@@ -680,13 +723,24 @@
     if(b.dataset.of === 'x'){ offerOff = true; offerSync(); return; }
     take(b.dataset.id);
   });
+  // the stock to change for the inspector's node: its own; a node without one gets its own now — a copy of what it
+  // inherited, else a Box round the part — and the tab goes into editing
+  function ensureS(){
+    if(isOpen()) return S;
+    if(!insNode) return null;
+    var id = insNode.dataset.id;
+    if(!OWN[id]){ var h = holds(insNode), st = h ? copy(h.S) : fresh(); seedFixed(st); OWN[id] = st; }
+    S = OWN[id]; node = insNode; insEdit = true;
+    return S;
+  }
   function take(id){
-    var it = store.filter(function(i){ return i.id === id; })[0]; if(!it) return;
+    var it = store.filter(function(i){ return i.id === id; })[0]; if(!it || !ensureS()) return;
     S.kind = 'wh'; S.wh.id = id; S.wh.ax = 1; S.wh.ay = 1; S.wh.az = 0;
     it.used = (it.used || 0) + 1; it.last = Date.now(); whSave();
-    build();
+    if(!isOpen() && insOn) renderIns(); else build();
   }
   function takeSmallest(){
+    if(!ensureS()) return;
     S.kind = 'wh';
     if(!whItem()){ var it = smallestFit(); if(it) take(it.id); }
   }
@@ -694,8 +748,8 @@
   /* ---------- Save ▾: the stock to the warehouse, a rule from these values ---------- */
   win.querySelector('#stkSave').addEventListener('click', function(e){
     e.stopPropagation();
-    var b = e.currentTarget, r = compute(S), shp = r.shape === 'box' ? 'box' : r.shape === 'cyl' ? 'cyl' : null, rl = ruleOf(S);
-    var whWhy = offline() ? 'ENCY Clouds is not reachable' : !shp ? (r.shape === 'tube' ? 'The warehouse keeps boxes and bars' : 'Only a box or a bar goes to the warehouse') : '';
+    var b = e.currentTarget, r = compute(S) || {shape:'none'}, shp = r.shape === 'box' ? 'box' : r.shape === 'cyl' ? 'cyl' : null, rl = ruleOf(S);
+    var whWhy = offline() ? 'ENCY Clouds is not reachable' : r.shape === 'none' ? 'Choose what the stock is first' : !shp ? (r.shape === 'tube' ? 'The warehouse keeps boxes and bars' : 'Only a box or a bar goes to the warehouse') : '';
     var ruWhy = offline() ? 'ENCY Clouds is not reachable' : !rl ? 'A rule keeps how a stock round the part is made — this one is ' + (KINDS[S.kind].g === 'fixed' ? 'a fixed size' : 'taken') : ruleCur() ? 'This rule is saved already' : '';
     menu(b, [
       {label:'Stock to warehouse', icon:gl('wh'), dis:!!whWhy, title:whWhy || 'Keep this stock in your warehouse: the same piece there gets one more', onPick:function(){ toWarehouse(r, shp); }},
@@ -725,6 +779,7 @@
   /* ---------- the warehouse panel ---------- */
   var WF = {q:'', f:'all', sort:'size', dir:1}, delAsk = null, hoverId = null;
   function sideOpen(on){
+    if(on && whwOn()) whwOpen(false);
     side.hidden = !on; win.classList.toggle('wh-open', on);
     if(on) sideBuild(); else { hoverId = null; if(VIEW) VIEW.draw(); }
     whBtn.classList.toggle('on', on);
@@ -732,70 +787,65 @@
   }
   function sideBuild(){
     if(offline()){
-      side.innerHTML = '<div class="stk-wh-head"><span class="stk-wh-t">Stock warehouse</span></div>' +
-        '<div class="stk-wh-off">ENCY Clouds is not reachable, so the warehouse and your rules are not here now. The rest of the window works — the stock is made as usual.</div>';
+      side.innerHTML = '<div class="stk-wh-off">ENCY Clouds is not reachable, so the warehouse and your rules are not here now. The rest of the window works — the stock is made as usual.</div>';
       return;
     }
     side.innerHTML =
-      '<div class="stk-wh-head"><span class="stk-wh-t">Stock warehouse</span><span class="stk-wh-n" id="stkWhN"></span>' +
-        '<button class="stk-ib" data-w="refresh" title="Refresh from ENCY Clouds">' + REFRESH + '</button></div>' +
-      '<label class="tt-search stk-wh-q">' + SEARCH + '<input id="stkQ" placeholder="Name, size or material" spellcheck="false" autocomplete="off" value="' + esc(WF.q) + '"></label>' +
+      '<div class="stk-wh-top"><label class="tt-search stk-wh-q">' + SEARCH + '<input id="stkQ" placeholder="Name, size or material" spellcheck="false" autocomplete="off" value="' + esc(WF.q) + '"></label>' +
+        '<button class="stk-refr" data-w="refresh" title="Refresh from ENCY Clouds">' + REFRESH + '</button></div>' +
+      // each filter says how many rows it gives (the search counted in)
       '<div class="stk-wh-f">' + [['all', 'All'], ['box', 'Boxes'], ['cyl', 'Bars'], ['rules', 'Rules'], ['fits', 'Fits']].map(function(f){
-        return '<button class="thr-fit stk-chip' + (WF.f === f[0] ? ' on' : '') + '" data-wf="' + f[0] + '">' + f[1] + '</button>'; }).join('') +
+        return '<button class="thr-fit stk-chip' + (WF.f === f[0] ? ' on' : '') + '" data-wf="' + f[0] + '">' + f[1] + '<i data-n="' + f[0] + '"></i></button>'; }).join('') +
         '<span class="stk-wh-sort"><button class="stk-sortb" data-w="sort">' + (WF.sort === 'size' ? 'Size' : 'Last used') + '<img class="i16" src="' + A.ddchev + '" alt=""></button>' +
         '<button class="stk-ib stk-dir' + (WF.dir < 0 ? ' down' : '') + '" data-w="dir" title="' + (WF.dir > 0 ? 'Smallest first' : 'Largest first') + '">' + ARR + '</button></span></div>' +
       '<div class="stk-wh-list" id="stkWhList"></div>';
     sideList();
   }
-  // a piece in proportion, where the part goes in it shown inside (seen from the front-right, as the view)
+  // a piece in proportion — its shape only (seen from the front-right, as the view); the corners on the pixel grid, so the
+  // 1px edges stay sharp
   function thumb(it){
     var w = it.shape === 'box' ? it.w : it.d, d = it.shape === 'box' ? it.dp : it.d, h = it.h, m = Math.max(w + d * 0.5, h + d * 0.3);
     var k = 30 / m, W2 = w * k, D2 = d * k * 0.5, H2 = h * k, ox = 22 - (W2 + D2) / 2, oy = 14 + (H2 + D2 * 0.6) / 2;
-    function pt(x, y, z){ return [(ox + x * k + y * k * 0.5).toFixed(1), (oy - z * k - y * k * 0.3).toFixed(1)].join(','); }
+    function px(v){ return Math.round(v - 0.5) + 0.5; }
+    function pt(x, y, z){ return [px(ox + x * k + y * k * 0.5), px(oy - z * k - y * k * 0.3)].join(','); }
     var s = '<svg class="stk-th" viewBox="0 0 44 28" width="44" height="28">';
     if(it.shape === 'box'){
       s += '<path class="b" d="M' + pt(0, 0, 0) + 'L' + pt(w, 0, 0) + 'L' + pt(w, d, 0) + 'L' + pt(w, d, h) + 'L' + pt(0, d, h) + 'L' + pt(0, 0, h) + 'Z"/>' +
         '<path class="e" d="M' + pt(0, 0, h) + 'L' + pt(w, 0, h) + 'L' + pt(w, d, h) + 'M' + pt(w, 0, h) + 'L' + pt(w, 0, 0) + '"/>';
     } else {
-      var cx = 22, rx = Math.min(20, w * k * 0.6), ry = rx * 0.38, top = 14 - H2 / 2, bot = 14 + H2 / 2;
+      // its own scale: the diameter in 40px, the height with both ellipses in 26px
+      var e = 0.19, kc = Math.min(40 / w, 26 / (h + w * e * 2)), cx = 22.5,
+          rx = Math.max(3, Math.round(w * kc / 2)), ry = Math.max(1.5, Math.round(w * kc * e * 2) / 2), Hc = h * kc,
+          top = px(14 - Hc / 2), bot = px(14 + Hc / 2);
       s += '<path class="b" d="M' + (cx - rx) + ',' + top + 'V' + bot + 'A' + rx + ',' + ry + ' 0 0 0 ' + (cx + rx) + ',' + bot + 'V' + top + 'Z"/>' +
         '<ellipse class="e t" cx="' + cx + '" cy="' + top + '" rx="' + rx + '" ry="' + ry + '"/>';
-    }
-    // the part inside: its box at the piece's scale, centred; does not fit — none
-    var f = fits(it);
-    if(f && it.shape === 'box'){
-      var pw = (f === 'turned' ? PART.d : PART.w), pd = (f === 'turned' ? PART.w : PART.d), x0 = (w - pw) / 2, y0 = (d - pd) / 2, z1 = h - Math.min(1, h - PART.h), z0 = z1 - PART.h;
-      s += '<path class="p" d="M' + pt(x0, y0, z1) + 'L' + pt(x0 + pw, y0, z1) + 'L' + pt(x0 + pw, y0 + pd, z1) + 'L' + pt(x0, y0 + pd, z1) + 'Z"/>' +
-        '<path class="p" d="M' + pt(x0, y0, z0) + 'L' + pt(x0 + pw, y0, z0) + 'L' + pt(x0 + pw, y0, z1) + 'L' + pt(x0, y0, z1) + 'Z"/>';
-    } else if(f){
-      var rr = Math.min(20, w * k * 0.6) * (Math.hypot(PART.w, PART.d) / it.d) * 0.9, tp = 14 - H2 / 2;
-      s += '<rect class="p" x="' + (22 - rr * 0.9) + '" y="' + (tp + 1) + '" width="' + (rr * 1.8) + '" height="' + (PART.h * k) + '" rx="1"/>';
     }
     return s + '</svg>';
   }
   function sideList(){
     var list = side.querySelector('#stkWhList'); if(!list) return;
-    var q = WF.q.trim().toLowerCase(), cur = S.kind === 'wh' ? S.wh.id : null;
-    var items = store.filter(function(it){
-      if(WF.f === 'box' && it.shape !== 'box') return false;
-      if(WF.f === 'cyl' && it.shape !== 'cyl') return false;
-      if(WF.f === 'rules') return false;
-      if(WF.f === 'fits' && !(fits(it) && it.qty > 0)) return false;
-      if(q && (itemName(it) + ' ' + itemSize(it) + ' ' + (it.material || '') + ' ' + (it.location || '') + ' ' + (it.note || '')).toLowerCase().indexOf(q) < 0) return false;
+    var q = WF.q.trim().toLowerCase(), cur = S && S.kind === 'wh' ? S.wh.id : null;
+    function pass(it, f){
+      if(f === 'box' && it.shape !== 'box') return false;
+      if(f === 'cyl' && it.shape !== 'cyl') return false;
+      if(f === 'rules') return false;
+      if(f === 'fits' && !(fits(it) && it.qty > 0)) return false;
+      if(q && (itemName(it) + ' ' + itemSize(it) + ' ' + (it.material || '') + ' ' + (it.location || '') + ' ' + (it.wh || '') + ' ' + (it.note || '')).toLowerCase().indexOf(q) < 0) return false;
       return true;
-    }).sort(function(a, b){ return WF.dir * (WF.sort === 'size' ? itemVol(a) - itemVol(b) : (b.last || b.used || 0) - (a.last || a.used || 0)); });
-    var pcs = store.reduce(function(n, i){ return n + i.qty; }, 0), n = side.querySelector('#stkWhN');
-    if(n) n.textContent = pcs + ' pieces';
+    }
+    var nRules = rules.filter(function(r){ return !q || ruleName(r).toLowerCase().indexOf(q) >= 0; }).length;
+    side.querySelectorAll('.stk-chip i[data-n]').forEach(function(c){
+      var f = c.dataset.n; c.textContent = f === 'rules' ? nRules : store.filter(function(it){ return pass(it, f); }).length + (f === 'all' ? nRules : 0); });
+    var items = store.filter(function(it){ return pass(it, WF.f); }).sort(function(a, b){ return WF.dir * (WF.sort === 'size' ? itemVol(a) - itemVol(b) : (b.last || b.used || 0) - (a.last || a.used || 0)); });
     var h = '';
     if(WF.f !== 'rules'){
       if(!items.length) h += '<div class="stk-wh-none">' + (q ? 'Nothing matches “' + esc(WF.q) + '”.' : WF.f === 'fits' ? 'No piece the part goes in.' : 'No pieces yet. Save ▾ → Stock to warehouse adds this one.') + '</div>';
       items.forEach(function(it){
         var f = fits(it), dim = !f || !it.qty;
         h += '<div class="stk-it' + (dim ? ' dim' : '') + (it.id === cur ? ' sel' : '') + (delAsk === it.id ? ' ask' : '') + '" data-id="' + it.id + '"' +
-          ' title="' + esc(!f ? 'The part does not go in' : !it.qty ? 'None left' : f === 'turned' ? 'The part goes in turned 90° round Z' : 'Click to take it') + '">' + thumb(it) +
-          '<span class="stk-it-b"><span class="stk-it-n">' + esc(itemName(it)) + '<i class="' + (it.qty ? '' : 'none') + '">' + (it.qty ? it.qty + ' pcs' : 'none left') + '</i></span>' +
-          '<span class="stk-it-d">' + [it.name ? itemSize(it) : '', it.material, it.location, it.note].filter(Boolean).map(esc).join(' · ') + '</span>' +
-          (it.wh !== 'Stock warehouse' ? '<span class="stk-it-w">' + esc(it.wh) + '</span>' : '') + '</span>' +
+          ' title="' + esc([!f ? 'The part does not go in' : !it.qty ? 'None left' : f === 'turned' ? 'The part goes in turned 90° round Z' : 'Click to take it', it.name ? itemSize(it) : '', it.wh, it.note].filter(Boolean).join('\n')) + '">' + thumb(it) +
+          '<span class="stk-it-b"><span class="stk-it-n"><span>' + esc(itemName(it)) + '</span><i class="' + (it.qty ? '' : 'none') + '">' + (it.qty ? it.qty + ' pcs' : 'none left') + '</i></span>' +
+          '<span class="stk-it-d">' + [it.material, it.location, it.wh !== 'Stock warehouse' ? it.wh.split(' · ')[0] : ''].filter(Boolean).map(esc).join(' · ') + '</span></span>' +
           (it.own ? (delAsk === it.id ? '<button class="stk-del-q" data-del="' + it.id + '">Remove?</button>' : '<button class="stk-ib stk-del" data-del="' + it.id + '" title="Remove from the warehouse">' + X + '</button>') : '') +
           '</div>';
       });
@@ -832,7 +882,7 @@
       var ri = 'r' + t.dataset.delr;
       if(delAsk !== ri){ delAsk = ri; sideList(); return; }
       rules.splice(+t.dataset.delr, 1); keep('ency.stockRules.v2', rules); delAsk = null; build(); return; }
-    if((t = e.target.closest('.stk-rule'))){ applyRule(rules[+t.dataset.rule]); build(); return; }
+    if((t = e.target.closest('.stk-rule'))){ if(!ensureS()) return; applyRule(rules[+t.dataset.rule]); if(!isOpen() && insOn) renderIns(); else build(); return; }
     if((t = e.target.closest('.stk-it'))){
       var it = store.filter(function(i){ return i.id === t.dataset.id; })[0];
       if(!it || !fits(it) || !it.qty) return;
@@ -871,29 +921,30 @@
     var v = vp.getBoundingClientRect();
     if(win.offsetLeft + win.offsetWidth > v.width - 8) win.style.left = Math.max(8, v.width - win.offsetWidth - 8) + 'px';
   }
-  // the window edits the stock the node uses (a copy — OK keeps it, Cancel drops it); fresh: a new stock for the
-  // node (the inspector's "+"), a Box round the part
-  function open(row, fresh_){
+  // the window edits the node's own stock (a copy — OK keeps it, Cancel drops it); a node without one starts from
+  // what it inherits, else a Box round the part
+  function open(row){
     node = row || sel(); if(!node) return;
-    var x = fresh_ ? null : usedBy(node);
-    editId = x ? x.id : null; isNew = !x;
-    S = x ? copy(x.S) : fresh();
+    if(whwOn()) whwOpen(false);
+    var h = holds(node), mine = own(node);
+    isNew = !h;
+    S = mine ? copy(mine) : h ? copy(h.S) : fresh();
     seedFixed(S);
+    if(!h) S.kind = 'none';
     offerOff = false; note = null; delAsk = null;
     win.classList.add('open'); sideOpen(false);
     fitRows(); build(); btnSync();
     if(insOn) renderIns();
   }
   function close(){
-    win.classList.remove('open'); tip.hidden = true; MENU.close(); sideOpen(false); S = null; node = null; editId = null; btnSync();
+    win.classList.remove('open'); tip.hidden = true; MENU.close(); sideOpen(false); S = null; node = null; btnSync();
     if(insOn) renderIns(); else if(VIEW) VIEW.draw();
   }
   function ok(){
-    if(rowsEl.querySelector('.bad') || (S.kind === 'wh' && !whItem())) return;
-    var x = editId && stockById(editId);
-    if(x) x.S = copy(S); else { x = addStock(copy(S)); USE[node.dataset.id] = x.id; }
-    var id = x.id; close();
-    flashIns(id);
+    if(S.kind === 'none' || rowsEl.querySelector('.bad') || (S.kind === 'wh' && !whItem())) return;
+    OWN[node.dataset.id] = copy(S);
+    close();
+    flashIns();
   }
   function cancel(){ close(); }   // nothing reached the project: the stock as it was
   win.addEventListener('click', function(e){
@@ -910,7 +961,7 @@
     if(e.key === 'Enter' && e.target.closest && e.target.closest('#stockWin input[data-k]')){ e.preventDefault(); e.target.blur(); }
   }, true);
   function btnSync(){
-    var b = INSP.titleCtl.querySelector('[data-sk="win"]'); if(b && insOn) b.classList.toggle('on', isOpen());
+    var b = INSP.titleCtl.querySelector('[data-sk="wh"]'); if(b && insOn) b.classList.toggle('on', whwOn());
   }
   // another node, the Simulation tab: the window closes as Cancel
   document.addEventListener('ency:treesel', function(e){ if(isOpen() && (!e.detail || !node || e.detail.id !== node.dataset.id)) cancel(); });
@@ -928,13 +979,14 @@
   // what the view shows: the stock being edited (or the piece under the pointer in the warehouse); after OK — the
   // node's stock while the Workpiece filter is on
   function viewStock(){
+    if(hoverId && whwOn()){ var g = copy(S || fresh()); g.kind = 'wh'; g.wh.id = hoverId; g.wh.ax = 1; g.wh.ay = 1; g.wh.az = 0; var kS = S; S = g; var gr = compute(g); S = kS; gr.ghost = true; return gr; }
     if(isOpen() && S){
       if(hoverId){ var t = copy(S); t.kind = 'wh'; t.wh.id = hoverId; t.wh.ax = 1; t.wh.ay = 1; t.wh.az = 0; var keepS = S; S = t; var r = compute(t); S = keepS; r.ghost = true; return r; }
       return compute(S);
     }
-    // the inspector's Workpiece tab edits the node's stock at once: it shows, with its chips
-    if(insOn && S) return compute(S);
-    var x = usedBy(sel());
+    // the inspector's Workpiece tab shows the node's stock; its chips work only while the tab's Edit is on
+    if(insOn && S){ var ri = compute(S); if(ri) ri.still = !insEdit; return ri; }
+    var x = holds(sel());
     if(x && wpCell && wpCell.classList.contains('on')){ var ks = S; S = x.S; var rr = compute(x.S); S = ks; rr.still = true; return rr; }
     return null;
   }
@@ -1092,107 +1144,150 @@
   });
 
   /* ---------- the inspector's Workpiece tab: the stock's name and the button that opens this window ---------- */
+  /* ---------- the warehouse window: the inspector's way to the warehouse — the same list as the Stock window's side
+     panel (the panel moves in), at the view's bottom-left, next to the inspector; a click takes the piece for the
+     inspector's node at once ---------- */
+  var whw = document.createElement('div');
+  whw.className = 'stpanel arw stk stk-whw'; whw.id = 'stockWh';
+  whw.setAttribute('role', 'dialog'); whw.setAttribute('aria-label', 'Stock warehouse');
+  whw.innerHTML = '<div class="arw-head"><span class="arw-title">Stock warehouse</span>' +
+    '<button class="arw-close" data-x title="Close (Esc)">' + X + '</button></div><div class="stk-whw-b"></div>';
+  vp.appendChild(whw);
+  dragBy(whw);
+  function whwOn(){ return whw.classList.contains('open'); }
+  // opposite the button that opens it: its head level with the button, beside the inspector (right of it — left of
+  // it when the inspector sits at the window's right edge); a short view moves it up as much as it must
+  function whwPlace(){
+    var b = INSP.titleCtl.querySelector('[data-sk="wh"]'), pan = b && b.closest('.panel-insp');
+    if(!b) return;
+    var v = vp.getBoundingClientRect(), br = b.getBoundingClientRect(), pr = (pan || b).getBoundingClientRect(), w = whw.offsetWidth, h = whw.offsetHeight;
+    var x = pr.right + 8 - v.left;
+    if(x + w > v.width - 8) x = pr.left - 8 - w - v.left;
+    var y = br.top + (br.height - 20) / 2 - 8 - v.top;   // the head's 20px row (8px in) centred on the button
+    whw.style.left = clamp(x, 8, v.width - w - 8) + 'px';
+    whw.style.top = clamp(y, 8, v.height - h - 8) + 'px';
+    whw.style.bottom = 'auto';
+  }
+  function whwOpen(on){
+    if(on){
+      if(isOpen()) cancel();
+      whw.querySelector('.stk-whw-b').appendChild(side); side.hidden = false;
+      whw.classList.add('open'); sideBuild(); whwPlace();
+    } else {
+      whw.classList.remove('open'); hoverId = null; delAsk = null;
+      win.querySelector('.stk-cols').appendChild(side); side.hidden = true;
+    }
+    btnSync(); if(VIEW) VIEW.draw();
+  }
+  whw.addEventListener('click', function(e){ if(e.target.closest('[data-x]')) whwOpen(false); });
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape' || !whwOn() || isOpen() || document.querySelector('.dd-menu')) return;
+    if(e.target && e.target.id === 'stkQ' && WF.q) return;
+    e.preventDefault(); e.stopPropagation(); whwOpen(false);
+  }, true);
+  document.addEventListener('ency:mode', function(e){ if(e.detail && e.detail.sim && whwOn()) whwOpen(false); });
+
   /* =====================================================================================
-     the inspector's Workpiece tab: the project's stocks on top, the selected node's stock lit; under them the same
-     form as the window's (applied at once, as every inspector row), Part / Stock at the bottom. The title row: "+"
-     (a new stock round the part, used here) and the window (the same stock in the Stock window, with the warehouse)
+     the inspector's Workpiece tab — the node's one stock (ENCY: a part's, else its setup's, else the machine's):
+     - its own: the head (kind · name, Edit, ⋯), the parameters read-only until Edit is on — then they change in
+       place, the 3D chips too; Part / Stock at the bottom
+     - inherited: the same, read-only, "from Setup 2", and Own stock (a copy to change for this node)
+     - none: an empty state — what a stock here does, Round the part / From warehouse
+     The title row: the warehouse (its window opposite the button)
      ===================================================================================== */
-  var insOn = false, insNode = null, insNote = '', insNoteT = 0;
+  var insOn = false, insNode = null, insEdit = false, insNoteT = 0;
   var POP = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4M13.5 2.5L8 8M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3"/></svg>';
-  var PLUS = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"/></svg>';
   var MORE = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><circle cx="4" cy="8" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="12" cy="8" r="1.1"/></svg>';
   function isOp(row){ return row && row.dataset.type === 'operation'; }
-  function listHTML(){
-    var cur = usedBy(insNode), h = '';
-    // an operation without its own stock takes the previous operation's result (ENCY's default)
-    if(isOp(insNode)) h += '<div class="stk-li' + (!cur ? ' sel' : '') + '" data-id="auto">' + gl('presult') +
-      '<span class="stk-li-n">Auto — previous operation\'s result</span><span class="stk-li-u">default</span></div>';
-    LIST.forEach(function(x){
-      var u = users(x.id);
-      h += '<div class="stk-li' + (cur === x ? ' sel' : '') + '" data-id="' + x.id + '" title="' + esc(u.length ? 'Used by ' + u.join(', ') : 'Not used yet') + '">' + gl(x.S.kind) +
-        '<span class="stk-li-n">' + esc(nameOf(x.S)) + '</span><span class="stk-li-u">' + esc(u.length ? u.length > 1 ? u[0] + ' +' + (u.length - 1) : u[0] : 'not used') + '</span>' +
-        '<button class="stk-li-m" data-m="' + x.id + '" title="More">' + MORE + '</button></div>';
-    });
-    if(!LIST.length && !isOp(insNode)) h += '<div class="stk-li-none">No stocks in the project yet.</div>';
-    return h;
+  function kindWord(row){ return row && row.dataset.type || 'setup'; }
+  // what a stock set here reaches: the machine's — every setup and part without its own; a setup's — its parts
+  function reach(row){
+    var t = kindWord(row);
+    return t === 'machine' ? 'Setups and parts without their own take it.' : t === 'setup' ? 'Its parts take it unless they have their own.' :
+      t === 'part' ? 'The stock this part is machined from.' : 'The stock this operation starts from.';
   }
   function renderIns(){
     if(!insOn) return;
     INSP.titleCtl.innerHTML =
-      '<button class="tact ticn" data-sk="add" title="New stock round the part — used here">' + PLUS + '</button>' +
-      '<button class="tact ticn' + (isOpen() ? ' on' : '') + '" data-sk="win" title="Open in the Stock window — with the warehouse and your rules">' + POP + '</button>';
-    var x = usedBy(insNode);
-    if(!isOpen()) S = x ? x.S : null;    // the window open: the inspector shows its session
-    INSP.irows.innerHTML = '<div class="stk-ins">' +
-      '<div class="stk-cap">In the project<span>' + (insNote ? '<i>' + esc(insNote) + '</i>' : LIST.length) + '</span></div>' +
-      '<div class="stk-list">' + listHTML() + '</div>' +
-      (S ? '<div class="line stk-ins-div"></div><div class="stk-rows"></div><div class="line stk-ins-div"></div><div class="stk-sum"></div>' :
-        '<div class="stk-li-none">' + (isOp(insNode) ? 'The operation starts from what the previous one leaves.' :
-          'This ' + (insNode && insNode.dataset.type || 'setup') + ' has no stock yet — pick one above, or <b>+</b> makes a new one round the part.') + '</div>') +
-      '</div>';
-    if(S){ node = isOpen() ? node : insNode; build(); } else if(VIEW) VIEW.draw();
+      '<button class="tact ticn' + (whwOn() ? ' on' : '') + '" data-sk="wh" title="Stock warehouse — take a piece for this ' + esc(kindWord(insNode)) + '">' + gl('wh') + '</button>';
+    var mine = own(insNode), h = holds(insNode), win_ = isOpen();
+    if(!win_) S = h ? h.S : null;
+    if(!mine) insEdit = false;
+    var head = '', body = '';
+    if(win_){
+      head = '<div class="stk-head">' + gl(S.kind) + '<span class="stk-hn">' + esc(nameOf(S)) + '</span><span class="stk-from">in the Stock window</span></div>';
+    } else if(mine){
+      head = '<div class="stk-head">' + gl(S.kind) + '<span class="stk-hn">' + esc(nameOf(S)) + '</span><span class="stk-note"></span>' +
+        '<button class="rowbtn' + (insEdit ? ' on' : '') + '" data-sk="edit" title="' + (insEdit ? 'Done' : 'Edit the stock') + '">' + INSP.SVG.edit + '</button>' +
+        '<button class="rowbtn" data-sk="more" title="More">' + MORE + '</button></div>';
+    } else if(h){
+      head = '<div class="stk-head">' + gl(S.kind) + '<span class="stk-hn">' + esc(nameOf(S)) + '</span>' +
+        '<span class="stk-from" title="Set on ' + esc(rowName(h.from)) + ' — this ' + kindWord(insNode) + ' takes it">from ' + esc(rowName(h.from)) + '</span>' +
+        '<button class="stk-hb" data-sk="own" title="A stock of this ' + kindWord(insNode) + '\'s own — starts as a copy of ' + esc(rowName(h.from)) + '\'s">Own stock</button></div>';
+    } else if(isOp(insNode)){
+      head = '<div class="stk-head">' + gl('presult') + '<span class="stk-hn">Previous operation\'s result</span><span class="stk-from">default</span>' +
+        '<button class="stk-hb" data-sk="own" title="A stock of this operation\'s own">Own stock</button></div>';
+    }
+    // the window open on an empty stock: the choice is there, the tab only says so
+    if(S && !(win_ && S.kind === 'none')) body = '<div class="line stk-ins-div"></div><div class="stk-rows"></div><div class="line stk-ins-div"></div><div class="stk-sum"></div>';
+    else if(!S && !isOp(insNode)) body =
+      // nothing up the tree: the empty state — what a stock set here does, and the two ways to make one
+      '<div class="stk-empty-st">' + gl('stock') + '<b>No stock yet</b><span>' + reach(insNode) + '</span>' +
+        '<div class="stk-empty-b"><button class="stk-tile" data-sk="new">' + gl('box') + '<span>Round the part</span></button>' +
+        '<button class="stk-tile" data-sk="whs">' + gl('wh') + '<span>From warehouse</span></button></div></div>';
+    INSP.irows.innerHTML = '<div class="stk-ins' + (win_ || insEdit ? '' : ' ro') + '">' + head + body + '</div>';
+    if(S){ node = win_ ? node : insNode; build(); } else if(VIEW) VIEW.draw();
   }
-  // the list's names follow the values as they are typed
+  // the head's name follows the values as they are typed
   function insListSync(){
-    var l = insOn && INSP.irows.querySelector('.stk-list'); if(!l) return;
-    LIST.forEach(function(x){ var n = l.querySelector('.stk-li[data-id="' + x.id + '"] .stk-li-n'), g = n && n.previousElementSibling;
-      var st = isOpen() && x.id === editId ? S : x.S;
-      if(n) n.textContent = nameOf(st); if(g) g.outerHTML = gl(st.kind); });
+    var n = insOn && INSP.irows.querySelector('.stk-head .stk-hn'); if(!n || !S) return;
+    n.textContent = nameOf(S); var g = n.previousElementSibling; if(g) g.outerHTML = gl(S.kind);
   }
-  function flashIns(id){
-    if(!insOn) return;
-    var r = INSP.irows.querySelector('.stk-li[data-id="' + id + '"]'); if(r) r.classList.add('nt-flash');
+  function flashIns(){ var r = insOn && INSP.irows.querySelector('.stk-head'); if(r){ r.classList.remove('nt-flash'); void r.offsetWidth; r.classList.add('nt-flash'); } }
+  // what Save did: a moment in the head, green
+  function insSay(t){
+    var u = insOn && INSP.irows.querySelector('.stk-head .stk-note'); if(!u) return;
+    clearTimeout(insNoteT); u.textContent = t; u.title = t;
+    insNoteT = setTimeout(function(){ if(document.body.contains(u)){ u.textContent = ''; u.title = ''; } }, 3500);
   }
-  function insSay(t){ insNote = t; clearTimeout(insNoteT); insNoteT = setTimeout(function(){ insNote = ''; var c = INSP.irows.querySelector('.stk-cap span'); if(c && insOn) c.textContent = LIST.length; }, 3500);
-    var c = insOn && INSP.irows.querySelector('.stk-cap span'); if(c) c.innerHTML = '<i>' + esc(t) + '</i>'; }
-  // pick a stock for the node / the row's menu
-  INSP.irows.addEventListener('click', function(e){
-    if(!insOn) return;
-    var m = e.target.closest('.stk-li-m');
-    if(m){ e.stopPropagation(); return liMenu(m.dataset.m, m.getBoundingClientRect()); }
-    var r = e.target.closest('.stk-li'); if(!r) return;
-    e.stopPropagation();
-    if(isOpen()) cancel();
-    if(r.dataset.id === 'auto') delete USE[insNode.dataset.id]; else USE[insNode.dataset.id] = r.dataset.id;
-    renderIns();
-  }, true);
-  INSP.irows.addEventListener('contextmenu', function(e){
-    var r = insOn && e.target.closest('.stk-li[data-id]:not([data-id="auto"])'); if(!r) return;
-    e.preventDefault(); liMenu(r.dataset.id, {left:e.clientX, top:e.clientY, bottom:e.clientY});
-  });
-  INSP.irows.addEventListener('dblclick', function(e){ var r = insOn && e.target.closest('.stk-li[data-id]:not([data-id="auto"])'); if(r){ USE[insNode.dataset.id] = r.dataset.id; open(insNode); renderIns(); } });
-  function liMenu(id, rect){
-    var x = stockById(id); if(!x) return;
-    var keepS = S; S = x.S;
-    var r = compute(x.S), shp = r.shape === 'box' ? 'box' : r.shape === 'cyl' ? 'cyl' : null, rl = ruleOf(x.S), rc = ruleCur();
+  function setEdit(on){ insEdit = !!on; renderIns(); if(!on) flashIns(); }
+  function moreMenu(b){
+    var mine = own(insNode); if(!mine) return;
+    var keepS = S; S = mine;
+    var r = compute(mine), shp = r.shape === 'box' ? 'box' : r.shape === 'cyl' ? 'cyl' : null, rl = ruleOf(mine), rc = ruleCur();
     S = keepS;
-    var u = users(id);
-    MENU.show(rect, [
-      {label:'Use here', icon:gl(x.S.kind), dis:usedBy(insNode) === x, onPick:function(){ if(isOpen()) cancel(); USE[insNode.dataset.id] = id; renderIns(); }},
-      {label:'Edit in the window', icon:POP, onPick:function(){ USE[insNode.dataset.id] = id; open(insNode); renderIns(); }},
-      {label:'Duplicate', onPick:function(){ var d = addStock(copy(x.S)); renderIns(); flashIns(d.id); }},
+    var up = (function(){ for(var x = parentRow(insNode); x; x = parentRow(x)) if(OWN[x.dataset.id]) return x; return null; })();
+    MENU.show(b.getBoundingClientRect(), [
+      {label:'Open in the Stock window', icon:POP, onPick:function(){ insEdit = false; open(insNode); }},
       {sep:true},
-      {label:'Stock to warehouse', icon:gl('wh'), dis:!shp || offline(), title:!shp ? 'Only a box or a bar goes to the warehouse' : '', onPick:function(){ var k = S; S = x.S; toWarehouse(r, shp); S = k; }},
+      {label:'Stock to warehouse', icon:gl('wh'), dis:!shp || offline(), title:!shp ? 'Only a box or a bar goes to the warehouse' : '', onPick:function(){ toWarehouse(r, shp); }},
       {label:'Rule from these values', icon:gl('rule'), dis:!rl || !!rc || offline(), title:!rl ? 'A rule keeps how a stock round the part is made' : rc ? 'This rule is saved already' : '',
-        onPick:function(){ var k = S; S = x.S; toRule(rl); S = k; renderIns(); }},
+        onPick:function(){ var k = S; S = mine; toRule(rl); S = k; renderIns(); }},
       {sep:true},
-      {label:'Delete', danger:true, onPick:function(){
-        function go(){ LIST = LIST.filter(function(s){ return s !== x; }); Object.keys(USE).forEach(function(k){ if(USE[k] === id) delete USE[k]; }); if(editId === id && isOpen()) cancel(); renderIns(); }
-        if(!u.length) return go();
-        window.ENCY_CONFIRM({title:'Delete ' + nameOf(x.S) + '?', text:'It is the stock of ' + u.join(', ') + ' — they are left without one.', ok:'Delete', onOk:go});
-      }}
-    ], null, 200);
+      {label:up ? 'Remove — take ' + rowName(up) + '\'s' : 'Remove the stock', danger:true, onPick:function(){
+        delete OWN[insNode.dataset.id]; insEdit = false; renderIns(); }}
+    ], b, 220);
   }
-  // the title row: "+" — a new stock round the part (a Box, the extension's default), used here; the window
-  INSP.titleCtl.addEventListener('click', function(e){
+  // the head's and the empty state's buttons (capture: before app.js's handlers on #irows)
+  INSP.irows.addEventListener('click', function(e){
     var b = insOn && e.target.closest('[data-sk]'); if(!b) return;
     e.stopPropagation();
-    if(b.dataset.sk === 'add'){
-      if(isOpen()) cancel();
-      var st = fresh(); seedFixed(st); var x = addStock(st); USE[insNode.dataset.id] = x.id;
-      renderIns(); flashIns(x.id); return;
-    }
-    if(isOpen()) cancel(); else { open(insNode); renderIns(); }
+    var k = b.dataset.sk;
+    if(k === 'edit') return setEdit(!insEdit);
+    if(k === 'more') return moreMenu(b);
+    if(k === 'own' || k === 'new'){ ensureS(); renderIns(); flashIns(); return; }
+    if(k === 'whs'){ whwOpen(true); return; }
+  }, true);
+  // Esc leaves editing (the window and the warehouse take theirs first)
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape' || !insOn || !insEdit || isOpen() || whwOn() || document.querySelector('.dd-menu')) return;
+    if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.closest('.stk-ins')){ e.target.blur(); }
+    e.preventDefault(); setEdit(false);
+  });
+  // the title row: the warehouse
+  INSP.titleCtl.addEventListener('click', function(e){
+    var b = insOn && e.target.closest('[data-sk="wh"]'); if(!b) return;
+    e.stopPropagation(); whwOpen(!whwOn());
   }, true);
   window.ENCY_PICKERS = window.ENCY_PICKERS || {};
   window.ENCY_PICKERS.stock = function(){ if(isOpen()) cancel(); else open(sel()); };
@@ -1200,23 +1295,21 @@
     // app.js: the Workpiece tab renders here
     render:function(row){
       var was = insNode; insNode = row || null; insOn = true;
-      if(isOpen() && was !== insNode) cancel();
+      if(was !== insNode){ insEdit = false; if(isOpen()) cancel(); }
       renderIns();
     },
-    rendered:function(isWp){ if(isWp) return; if(insOn){ insOn = false; if(!isOpen()) S = null; if(VIEW) VIEW.draw(); } },
+    rendered:function(isWp){ if(isWp) return; if(whwOn()) whwOpen(false); if(insOn){ insOn = false; insEdit = false; if(!isOpen()) S = null; if(VIEW) VIEW.draw(); } },
     open:open
   };
 
-  // the project's stocks to start with: Setup 2 and Setup 3 have theirs, Setup 1 none yet (a new stock — the window
-  // opens on a Box round the part and offers a piece of the warehouse)
+  // the project's stocks to start with, as ENCY places them: Setup 2 has one (its part takes it), Setup 3's part has
+  // its own; Setup 1, its part and the machine have none — the empty state
   (function(){
-    var setups = tree.querySelectorAll('.trow[data-type="setup"]');
-    var a = fresh(); seedFixed(a); a.kind = 'presult';
+    var s2 = tree.querySelector('.trow[data-id="setup2"]'), p4 = tree.querySelector('.trow[data-id="part4"]');
     var b = fresh(); seedFixed(b); b.kind = 'plate';
     var c = fresh(); seedFixed(c); c.kind = 'bar';
-    var xa = addStock(a), xb = addStock(b); addStock(c);
-    if(setups[1]) USE[setups[1].dataset.id] = xa.id;
-    if(setups[2]) USE[setups[2].dataset.id] = xb.id;
+    if(s2) OWN.setup2 = b;
+    if(p4) OWN.part4 = c;
   })();
 
   // ?stock=open (&units=in) — selects Setup 1, opens its Workpiece tab and this window (for review links);
@@ -1228,6 +1321,8 @@
     setTimeout(function(){
       var t = document.querySelector('#railTabs .rbtn[data-tab="Workpiece"]'); if(t) t.click();
       setTimeout(function(){
+        // ?stock=empty — the empty state and the warehouse window, no Stock window
+        if(q[1] === 'empty'){ whwOpen(true); return; }
         open(r);
         if(KINDS[q[1]]){ seedFixed(S); S.kind = q[1]; if(q[1] === 'wh'){ takeSmallest(); sideOpen(true); } build(); }
         if(q[1] === 'warehouse') sideOpen(true);

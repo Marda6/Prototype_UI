@@ -65,11 +65,19 @@
     document.body.appendChild(menu);
     if(minW) menu.style.minWidth = minW + 'px';
     menu.style.left = Math.max(8, Math.min(anchorRect.left, innerWidth - menu.offsetWidth - 8)) + 'px';
-    // flip up when there is no room below the anchor
-    if(anchorRect.bottom + 2 + menu.offsetHeight > innerHeight - 8)
-      menu.style.top = (anchorRect.top - 2 - menu.offsetHeight) + 'px';
+    // below the anchor; no room there — above it; no room either way — the side with more room, the menu scrolls
+    // inside it (it never leaves the screen)
+    var h = menu.offsetHeight, below = innerHeight - 8 - (anchorRect.bottom + 2), above = anchorRect.top - 2 - 8;
+    if(h > below && h > above){
+      var up = above > below, room = Math.max(above, below);
+      menu.style.maxHeight = room + 'px'; menu.style.overflowY = 'auto';
+      menu.style.top = (up ? anchorRect.top - 2 - room : anchorRect.bottom + 2) + 'px';
+    } else if(h > below)
+      menu.style.top = (anchorRect.top - 2 - h) + 'px';
     else
       menu.style.top = (anchorRect.bottom + 2) + 'px';
+    // the current item in sight
+    var cur = menu.querySelector('.dd-opt.cur'); if(cur && menu.scrollHeight > menu.clientHeight) menu.scrollTop = cur.offsetTop - menu.clientHeight / 2;
     if(owner) owner.classList.add('dd-open');
     openMenu = menu;
     return menu;
@@ -710,7 +718,7 @@
   };
   // machine and setup as in ENCY; Part and Group are nodes of the prototype only — a guess
   var RAIL_CTX = {
-    machine:   ['Setup', 'Machine', 'Links', 'Fixture'],
+    machine:   ['Setup', 'Machine', 'Links', 'Workpiece', 'Fixture'],
     setup:     ['Setup', 'Links', 'Part', 'Workpiece', 'Fixture', 'Restriction'],
     part:      ['Part', 'Workpiece', 'Fixture', 'Restriction'],
     group:     ['Setup', 'Links', 'Fixture'],
@@ -764,12 +772,14 @@
     // (the observer below fires on any class change in the tree — only a new selection counts)
     var selNow = sel || null, moved = selNow !== railSel;
     railSel = selNow;
-    if(ctx === railCtx && !force){ if(moved && ((ctx === 'operation:thread' && railCur === 'Parameters') || (ctx === 'operation:drill' && railCur === 'Hole'))) railOpen(railCur); return; }
+    if(ctx === railCtx && !force){ if(moved && ((ctx === 'operation:thread' && railCur === 'Parameters') || (ctx === 'operation:drill' && railCur === 'Hole') || railCur === 'Workpiece')) railOpen(railCur); return; }
     var was = railCtx;
     railCtx = ctx;
     var list = railList();
     if(list.indexOf(railCur) < 0) railOpen(list[0]);
     else if(railCur === 'Parameters' && (was === 'operation:thread') !== (ctx === 'operation:thread')) railOpen(railCur);
+    // the Workpiece tab shows the selected node's own stock (stock.js): another node — another stock
+    else if(moved && railCur === 'Workpiece') railOpen(railCur);
     else railDraw();
   }
   railTabs.addEventListener('click', function(e){
