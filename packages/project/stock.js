@@ -1232,7 +1232,7 @@
     if(S && !(win_ && S.kind === 'none')) body = '<div class="line stk-ins-div"></div><div class="stk-rows"></div><div class="line stk-ins-div"></div><div class="stk-sum"></div>';
     else if(!S && !isOp(insNode)) body =
       // nothing up the tree: the empty state — what a stock set here does, and the two ways to make one
-      '<div class="stk-empty-st">' + gl('stock') + '<b>No stock yet</b><span>' + reach(insNode) + '</span>' +
+      '<div class="stk-empty-st"><b>No stock yet</b><span>' + reach(insNode) + '</span>' +
         '<div class="stk-empty-b"><button class="stk-tile" data-sk="new">' + gl('box') + '<span>Round the part</span></button>' +
         '<button class="stk-tile" data-sk="whs">' + gl('wh') + '<span>From warehouse</span></button></div></div>';
     INSP.irows.innerHTML = '<div class="stk-ins' + (win_ || insEdit ? '' : ' ro') + '">' + head + body + '</div>';

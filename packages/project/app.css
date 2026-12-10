@@ -2874,8 +2874,7 @@ body.stk-dragging,body.stk-dragging *{cursor:ew-resize !important;user-select:no
 .stk-ins.ro .stk-dd .v,.stk-ins.ro .stk-iv input{color:var(--ec-fg-72);}
 .stk-ins.ro .stk-grid i:not(.on),.stk-ins.ro .stk-zcol i:not(.on){background:var(--ec-fg-4);}
 /* no stock anywhere up the tree: what a stock set here does, and the two ways to make one */
-.stk-empty-st{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 12px 16px;text-align:center;}
-.stk-empty-st > .stk-gl{flex:0 0 24px;width:24px;height:24px;color:var(--ec-fg-32);margin-bottom:4px;}
+.stk-empty-st{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 12px;text-align:center;}
 .stk-empty-st b{color:var(--ec-fg-96);font:500 12px/16px var(--ec-font);}
 .stk-empty-st span{color:var(--ec-fg-56);font:400 12px/16px var(--ec-font);max-width:240px;}
 .stk-empty-b{display:flex;flex-direction:column;gap:4px;width:100%;max-width:240px;margin-top:12px;}
